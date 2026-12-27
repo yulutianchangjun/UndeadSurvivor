@@ -167,10 +167,27 @@ namespace UndeadSurvivor.Upgrades
             return true;
         }
 
+        /// <summary>
+        /// 延迟解析场景内的 GameManager。
+        /// 为什么不在 Awake 只取一次：场景加载时各对象的 Awake 顺序不受保证，
+        /// 本组件的 Awake 可能早于 GameManager.Awake（此时 Instance 仍为 null），
+        /// 导致升级时拿不到流程管理器而无法进入 LevelUp。使用时再取即可避免时序依赖。
+        /// </summary>
+        private GameManager ResolveGameManager()
+        {
+            if (gameManager == null)
+            {
+                gameManager = GameManager.Instance;
+            }
+
+            return gameManager;
+        }
+
         private void HandleLevelUp(int newLevel)
         {
             // 记录升级发生时的全局状态：休整期间捡到经验升级，选择完应回到 Resting，而不是强制进入 Playing
-            if (gameManager != null && gameManager.CurrentState == GameState.Resting)
+            GameManager manager = ResolveGameManager();
+            if (manager != null && manager.CurrentState == GameState.Resting)
             {
                 _returnState = GameState.Resting;
             }
@@ -209,12 +226,13 @@ namespace UndeadSurvivor.Upgrades
             _currentOffers.Clear();
             _currentOffers.AddRange(offers);
 
-            if (gameManager != null)
+            GameManager manager = ResolveGameManager();
+            if (manager != null)
             {
-                GameState state = gameManager.CurrentState;
+                GameState state = manager.CurrentState;
                 if (state == GameState.Playing || state == GameState.Resting)
                 {
-                    gameManager.RequestState(GameState.LevelUp);
+                    manager.RequestState(GameState.LevelUp);
                 }
             }
 
@@ -305,15 +323,16 @@ namespace UndeadSurvivor.Upgrades
         {
             _currentOffers.Clear();
 
-            if (gameManager == null)
+            GameManager manager = ResolveGameManager();
+            if (manager == null)
             {
                 return;
             }
 
             GameState target = _returnState == GameState.Resting ? GameState.Resting : GameState.Playing;
-            if (gameManager.CurrentState == GameState.LevelUp)
+            if (manager.CurrentState == GameState.LevelUp)
             {
-                gameManager.RequestState(target);
+                manager.RequestState(target);
             }
 
             _returnState = GameState.Playing;

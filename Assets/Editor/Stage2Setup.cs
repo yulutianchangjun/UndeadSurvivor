@@ -285,11 +285,6 @@ public static class Stage2Setup
         SetVector2(follow, "offset", Vector2.zero);
         SetRect(follow, "bounds", MapBounds);
 
-        // 调试 HUD（阶段七删除）
-        var debugHud = managerGo.AddComponent<DebugHud>();
-        SetObjectReference(debugHud, "gameManager", gameManager);
-        SetObjectReference(debugHud, "playerHealth", playerGo.GetComponent<CharacterHealth>());
-
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, GameScenePath);
     }

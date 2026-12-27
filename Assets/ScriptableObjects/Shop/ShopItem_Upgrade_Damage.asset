@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: f5f0c219a2f04597b4d30f9560bcadc3, type: 3}
   m_Name: ShopItem_Upgrade_Damage
-  m_EditorClassIdentifier: UndeadSurvivor.Runtime:UndeadSurvivor.Shop:UpgradeShopItem
+  m_EditorClassIdentifier: 
   id: shop_upgrade_damage
   displayName: "\u706B\u529B\u5F3A\u5316"
   icon: {fileID: 1088017354, guid: 2a0b6a06b8128274fb3fab41a158b3d0, type: 3}

@@ -102,6 +102,12 @@ namespace UndeadSurvivor.Characters
                 return;
             }
 
+            // 延迟解析：场景加载时本组件 Awake 可能早于 GameManager.Awake
+            if (gameManager == null)
+            {
+                gameManager = GameManager.Instance;
+            }
+
             // 暂停切换由玩家输入驱动，但最终状态转移仍由 GameManager 校验
             if (input.PausePressed && gameManager != null)
             {

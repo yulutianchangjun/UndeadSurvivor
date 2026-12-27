@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UndeadSurvivor.Characters;
@@ -44,29 +43,5 @@ namespace UndeadSurvivor.Upgrades
 
         /// <summary>叠加上限。</summary>
         public int MaxStacks => maxStacks;
-    }
-
-    /// <summary>增幅池中的一条：增幅定义与抽取权重。</summary>
-    [Serializable]
-    public class UpgradePoolEntry
-    {
-        [SerializeField] private UpgradeDefinition upgrade;
-        [SerializeField, Min(0f)] private float weight = 1f;
-
-        public UpgradeDefinition Upgrade => upgrade;
-        public float Weight => weight;
-    }
-
-    /// <summary>
-    /// 增幅池配置（ScriptableObject）：升级界面从池中按权重抽取候选。
-    /// 抽到已叠满的增幅时会被跳过（由 UpgradeManager 检查）。
-    /// </summary>
-    [CreateAssetMenu(menuName = "UndeadSurvivor/Upgrades/Upgrade Pool Config", fileName = "UpgradePoolConfig")]
-    public class UpgradePoolConfig : ScriptableObject
-    {
-        [SerializeField] private List<UpgradePoolEntry> entries = new List<UpgradePoolEntry>();
-
-        /// <summary>增幅条目（只读）。</summary>
-        public IReadOnlyList<UpgradePoolEntry> Entries => entries;
     }
 }

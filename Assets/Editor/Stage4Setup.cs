@@ -384,20 +384,6 @@ public static class Stage4Setup
         dropSerialized.FindProperty("dropScatterRadius").floatValue = 0.35f;
         dropSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-        // --- DebugHud 引用补齐（阶段七删除） ---
-        var debugHud = UnityEngine.Object.FindObjectOfType<DebugHud>();
-        if (debugHud != null)
-        {
-            var hudSerialized = new SerializedObject(debugHud);
-            hudSerialized.FindProperty("gameManager").objectReferenceValue = gameManager;
-            hudSerialized.FindProperty("playerHealth").objectReferenceValue = playerGo.GetComponent<UndeadSurvivor.Characters.CharacterHealth>();
-            hudSerialized.FindProperty("weaponInventory").objectReferenceValue = playerGo.GetComponent<WeaponInventory>();
-            hudSerialized.FindProperty("wallet").objectReferenceValue = playerGo.GetComponent<Wallet>();
-            hudSerialized.FindProperty("experienceManager").objectReferenceValue = playerGo.GetComponent<ExperienceManager>();
-            hudSerialized.FindProperty("waveManager").objectReferenceValue = waveManager;
-            hudSerialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, GameScenePath);
     }

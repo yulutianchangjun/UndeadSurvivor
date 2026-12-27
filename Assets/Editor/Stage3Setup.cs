@@ -385,15 +385,6 @@ public static class Stage3Setup
 
         poolSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-        // --- DebugHud 绑定武器背包（阶段七删除） ---
-        var playerGo = GameObject.Find("Player");
-        var debugHud = UnityEngine.Object.FindObjectOfType<DebugHud>();
-        if (debugHud != null && playerGo != null)
-        {
-            SetObjectReference(debugHud, "weaponInventory", playerGo.GetComponent<WeaponInventory>());
-            SetObjectReference(debugHud, "playerHealth", playerGo.GetComponent<CharacterHealth>());
-        }
-
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, GameScenePath);
     }

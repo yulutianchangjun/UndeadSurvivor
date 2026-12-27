@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: b6456ee24b344337aeac56b08c10306d, type: 3}
   m_Name: UpgradePoolConfig
-  m_EditorClassIdentifier: UndeadSurvivor.Runtime:UndeadSurvivor.Upgrades:UpgradePoolConfig
+  m_EditorClassIdentifier: 
   entries:
   - upgrade: {fileID: 11400000, guid: 641c8b540022df442a8c9d2c73a2ba34, type: 2}
     weight: 1

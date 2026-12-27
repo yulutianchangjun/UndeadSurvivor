@@ -90,6 +90,23 @@ namespace UndeadSurvivor.Tests.PlayMode
             Assert.IsNotNull(GameObject.Find("PoolManager"), "场景应包含 PoolManager");
             Assert.IsNotNull(UndeadSurvivor.Pooling.PoolManager.Instance, "PoolManager 应在 Awake 后可用");
 
+            // 阶段七：正式 UGUI 就位，GameManager 不残留 Missing Script
+            foreach (Component component in GameObject.Find("GameManager").GetComponents<Component>())
+            {
+                Assert.IsNotNull(component, "GameManager 上不应残留 Missing Script（旧调试 UI 应已移除）");
+            }
+
+            Assert.IsNotNull(GameObject.Find("UIManager"), "场景应包含 UIManager");
+            Assert.IsNotNull(GameObject.Find("GameCanvas"), "场景应包含 GameCanvas");
+            var uiManager = GameObject.Find("UIManager").GetComponent<UndeadSurvivor.UI.UIManager>();
+            Assert.IsNotNull(uiManager.Hud, "UIManager 应绑定 HudView");
+            Assert.IsNotNull(uiManager.LevelUpPanelRoot, "应存在升级面板");
+            Assert.IsNotNull(uiManager.ShopPanelRoot, "应存在商店面板");
+            Assert.IsNotNull(uiManager.TreasurePanelRoot, "应存在宝箱奖励面板");
+            Assert.IsNotNull(uiManager.PausePanelRoot, "应存在暂停面板");
+            Assert.IsNotNull(uiManager.GameOverPanelRoot, "应存在游戏结束面板");
+            Assert.IsNotNull(uiManager.ToastText, "应存在提示条");
+
             // 阶段四：拾取组件与波次/生成/掉落管理器；临时刷怪器已移除
             Assert.IsNull(GameObject.Find("DevEnemySpawner"), "阶段四应移除临时刷怪器");
             Assert.IsNotNull(player.GetComponent<UndeadSurvivor.Economy.Wallet>(), "玩家应挂有 Wallet");
@@ -103,11 +120,9 @@ namespace UndeadSurvivor.Tests.PlayMode
             Assert.IsNotNull(player.GetComponent<UndeadSurvivor.Characters.CharacterStats>(), "玩家应挂有 CharacterStats");
             Assert.IsNotNull(player.GetComponent<UndeadSurvivor.Upgrades.UpgradeManager>(), "玩家应挂有 UpgradeManager");
             Assert.IsNotNull(GameObject.Find("ShopManager"), "场景应包含 ShopManager");
-            Assert.IsNotNull(GameObject.Find("GameManager").GetComponent<UndeadSurvivor.UI.DebugStage5Overlay>(), "场景应包含阶段五临时交互层");
-
-            // 阶段六：宝箱系统与临时奖励界面
+            // 阶段六：宝箱系统（正式界面由阶段七 UGUI 承载）
             Assert.IsNotNull(GameObject.Find("TreasureManager"), "场景应包含 TreasureManager");
-            Assert.IsNotNull(GameObject.Find("GameManager").GetComponent<UndeadSurvivor.UI.DebugStage6Overlay>(), "场景应包含阶段六临时宝箱界面");
+            Assert.IsNull(GameObject.Find("DebugHud"), "旧调试 HUD 对象不应存在");
 
             // 阶段二修复：预制体无法保存场景引用，PlayerController 应在运行时回退拿到 GameManager
             var playerController = player.GetComponent<PlayerController>();

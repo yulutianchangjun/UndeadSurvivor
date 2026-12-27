@@ -22,9 +22,9 @@ namespace UndeadSurvivor.Shop
     /// <summary>
     /// 商品统一抽象（ScriptableObject）。
     /// 设计要点：
-    /// - 商店购买、升级商店、阶段六宝箱奖励都共用本抽象：区别只是「是否扣金币」由 ShopManager 决定，
+    /// - 商店购买、升级商店、宝箱奖励都共用本抽象：区别只是「是否扣金币」由 ShopManager 决定，
     ///   商品本身只描述数据与效果 ApplyPurchase(ShopContext)，不关心支付方式；
-    /// - 每种商品是一个子类：新增商品类型只需新建子类实现 CanPurchase / ApplyPurchase，无需修改 ShopManager 流程；
+    /// - 每种商品是一个子类（各自独立文件，保证 m_Script 绑定）：新增商品类型只需新建子类实现 CanPurchase / ApplyPurchase；
     /// - CanPurchase 与实际应用分离：UI 可以在不扣款的情况下预检并提示原因。
     /// </summary>
     public abstract class ShopItemDefinition : ScriptableObject

@@ -147,18 +147,6 @@ public static class Stage6Setup
         treasureSerialized.FindProperty("randomSeed").intValue = 0;
         treasureSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-        // --- 临时宝箱界面（阶段七删除） ---
-        if (managerGo != null)
-        {
-            var overlay = managerGo.GetComponent<DebugStage6Overlay>();
-            if (overlay == null) overlay = managerGo.AddComponent<DebugStage6Overlay>();
-
-            var overlaySerialized = new SerializedObject(overlay);
-            overlaySerialized.FindProperty("treasureManager").objectReferenceValue = treasureManager;
-            overlaySerialized.FindProperty("gameManager").objectReferenceValue = managerGo.GetComponent<GameManager>();
-            overlaySerialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, GameScenePath);
     }

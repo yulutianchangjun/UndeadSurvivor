@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 586e2bed358443f5a452e9639e14361e, type: 3}
   m_Name: ShopItem_Ammo_Small
-  m_EditorClassIdentifier: UndeadSurvivor.Runtime:UndeadSurvivor.Shop:AmmoShopItem
+  m_EditorClassIdentifier: 
   id: shop_ammo_small
   displayName: "\u5907\u7528\u5F39\u836F \xD715"
   icon: {fileID: -1670106867, guid: 2a0b6a06b8128274fb3fab41a158b3d0, type: 3}

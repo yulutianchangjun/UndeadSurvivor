@@ -70,6 +70,12 @@ namespace UndeadSurvivor.Combat
                 return;
             }
 
+            // 延迟解析：场景加载时本组件 Awake 可能早于 GameManager.Awake
+            if (gameManager == null)
+            {
+                gameManager = GameManager.Instance;
+            }
+
             bool canAct = gameManager == null || GameStateRules.AllowsPlayerInput(gameManager.CurrentState);
             if (!canAct)
             {

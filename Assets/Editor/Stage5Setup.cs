@@ -411,21 +411,6 @@ public static class Stage5Setup
         shopSerialized.FindProperty("characterStats").objectReferenceValue = playerGo.GetComponent<CharacterStats>();
         shopSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-        // --- 临时阶段五交互层（阶段七删除） ---
-        var managerGo = GameObject.Find("GameManager");
-        if (managerGo != null)
-        {
-            var overlay = managerGo.GetComponent<DebugStage5Overlay>();
-            if (overlay == null) overlay = managerGo.AddComponent<DebugStage5Overlay>();
-
-            var overlaySerialized = new SerializedObject(overlay);
-            overlaySerialized.FindProperty("gameManager").objectReferenceValue = managerGo.GetComponent<UndeadSurvivor.Core.GameManager>();
-            overlaySerialized.FindProperty("upgradeManager").objectReferenceValue = playerGo.GetComponent<UpgradeManager>();
-            overlaySerialized.FindProperty("shopManager").objectReferenceValue = shopManager;
-            overlaySerialized.FindProperty("shopKey").intValue = (int)KeyCode.B;
-            overlaySerialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, GameScenePath);
     }
