@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71c4c88540713c94f98416a92d624272, type: 3}
+  m_Name: Upgrade_MoveSpeed
+  m_EditorClassIdentifier: 
+  id: upgrade_move_speed
+  displayName: "\u75BE\u6B65"
+  description: "\u79FB\u52A8\u901F\u5EA6 +8%"
+  icon: {fileID: -1286345075, guid: 2a0b6a06b8128274fb3fab41a158b3d0, type: 3}
+  modifiers:
+  - stat: 1
+    operation: 1
+    value: 0.08
+  maxStacks: 5

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: ShopItem_Ammo_Small
+  m_EditorClassIdentifier: UndeadSurvivor.Runtime:UndeadSurvivor.Shop:AmmoShopItem
+  id: shop_ammo_small
+  displayName: "\u5907\u7528\u5F39\u836F \xD715"
+  icon: {fileID: -1670106867, guid: 2a0b6a06b8128274fb3fab41a158b3d0, type: 3}
+  description: "\u4E3A\u5F53\u524D\u6B66\u5668\u8865\u5145 15 \u53D1\u5907\u7528\u5F39\u836F\u3002"
+  price: 8
+  ammoAmount: 15

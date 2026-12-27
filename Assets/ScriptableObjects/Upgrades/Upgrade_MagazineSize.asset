@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71c4c88540713c94f98416a92d624272, type: 3}
+  m_Name: Upgrade_MagazineSize
+  m_EditorClassIdentifier: 
+  id: upgrade_magazine_size
+  displayName: "\u6269\u5BB9\u5F39\u5323"
+  description: "\u5F39\u5323\u5BB9\u91CF +2"
+  icon: {fileID: -1670106867, guid: 2a0b6a06b8128274fb3fab41a158b3d0, type: 3}
+  modifiers:
+  - stat: 5
+    operation: 0
+    value: 2
+  maxStacks: 4

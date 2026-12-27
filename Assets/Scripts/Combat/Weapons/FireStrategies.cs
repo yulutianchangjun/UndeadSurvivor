@@ -8,7 +8,7 @@ namespace UndeadSurvivor.Combat
     {
         public void Fire(in FireContext context)
         {
-            Projectile.Spawn(context.Definition, context.Origin, context.Direction, context.Damage, context.Owner);
+            Projectile.Spawn(context.Definition, context.Origin, context.Direction, context.Damage, context.Owner, context.IsCritical);
         }
     }
 
@@ -26,7 +26,7 @@ namespace UndeadSurvivor.Combat
                 float t = count == 1 ? 0.5f : (float)i / (count - 1);
                 float angle = Mathf.Lerp(-totalSpread * 0.5f, totalSpread * 0.5f, t);
                 Vector2 direction = Quaternion.Euler(0f, 0f, angle) * context.Direction;
-                Projectile.Spawn(context.Definition, context.Origin, direction, context.Damage, context.Owner);
+                Projectile.Spawn(context.Definition, context.Origin, direction, context.Damage, context.Owner, context.IsCritical);
             }
         }
     }
@@ -42,7 +42,7 @@ namespace UndeadSurvivor.Combat
         {
             if (context.CoroutineHost == null || !context.CoroutineHost.isActiveAndEnabled)
             {
-                Projectile.Spawn(context.Definition, context.Origin, context.Direction, context.Damage, context.Owner);
+                Projectile.Spawn(context.Definition, context.Origin, context.Direction, context.Damage, context.Owner, context.IsCritical);
                 return;
             }
 
@@ -54,7 +54,7 @@ namespace UndeadSurvivor.Combat
             int count = Mathf.Max(1, context.Definition.BurstCount);
             for (int i = 0; i < count; i++)
             {
-                Projectile.Spawn(context.Definition, context.Origin, context.Direction, context.Damage, context.Owner);
+                Projectile.Spawn(context.Definition, context.Origin, context.Direction, context.Damage, context.Owner, context.IsCritical);
                 if (i < count - 1)
                 {
                     yield return new WaitForSeconds(context.Definition.BurstInterval);

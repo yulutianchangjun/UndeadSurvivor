@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: UpgradePoolConfig
+  m_EditorClassIdentifier: UndeadSurvivor.Runtime:UndeadSurvivor.Upgrades:UpgradePoolConfig
+  entries:
+  - upgrade: {fileID: 11400000, guid: 641c8b540022df442a8c9d2c73a2ba34, type: 2}
+    weight: 1
+  - upgrade: {fileID: 11400000, guid: 95181489667b0f648b899eda0a944ee9, type: 2}
+    weight: 1
+  - upgrade: {fileID: 11400000, guid: 6d23de6c74b6da948ba54006939d5c3b, type: 2}
+    weight: 0.9
+  - upgrade: {fileID: 11400000, guid: 152690ffc630f2e499906ae5057350a0, type: 2}
+    weight: 0.7
+  - upgrade: {fileID: 11400000, guid: c99c6ebfa849c1441a5cda8ce25add92, type: 2}
+    weight: 0.8
+  - upgrade: {fileID: 11400000, guid: 7e5acdf47fe647740898ec7516f8a047, type: 2}
+    weight: 0.7
+  - upgrade: {fileID: 11400000, guid: 1b196befb21be804a8fbf7559cf79a23, type: 2}
+    weight: 0.7
+  - upgrade: {fileID: 11400000, guid: 882cebd49001d304db45c253aa12400b, type: 2}
+    weight: 0.7
+  - upgrade: {fileID: 11400000, guid: e90a324c28714e245a3a8d3bf3ac4f49, type: 2}
+    weight: 0.6

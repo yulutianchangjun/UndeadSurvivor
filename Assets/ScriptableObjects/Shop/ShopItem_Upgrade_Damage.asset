@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: ShopItem_Upgrade_Damage
+  m_EditorClassIdentifier: UndeadSurvivor.Runtime:UndeadSurvivor.Shop:UpgradeShopItem
+  id: shop_upgrade_damage
+  displayName: "\u706B\u529B\u5F3A\u5316"
+  icon: {fileID: 1088017354, guid: 2a0b6a06b8128274fb3fab41a158b3d0, type: 3}
+  description: "\u4F24\u5BB3\u6C38\u4E45 +15%\u3002"
+  price: 40
+  upgrade: {fileID: 11400000, guid: 95181489667b0f648b899eda0a944ee9, type: 2}

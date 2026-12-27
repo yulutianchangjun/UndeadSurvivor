@@ -15,7 +15,8 @@ namespace UndeadSurvivor.Combat
             Vector2 direction,
             float damage,
             GameObject owner,
-            MonoBehaviour coroutineHost)
+            MonoBehaviour coroutineHost,
+            bool isCritical = false)
         {
             Definition = definition;
             Origin = origin;
@@ -23,6 +24,7 @@ namespace UndeadSurvivor.Combat
             Damage = damage;
             Owner = owner;
             CoroutineHost = coroutineHost;
+            IsCritical = isCritical;
         }
 
         /// <summary>开火使用的武器配置。</summary>
@@ -42,6 +44,9 @@ namespace UndeadSurvivor.Combat
 
         /// <summary>需要延时/协程行为时（Burst）可用的宿主 MonoBehaviour。</summary>
         public MonoBehaviour CoroutineHost { get; }
+
+        /// <summary>本次开火是否判定为暴击（数值 Damage 已包含暴击倍率；此标记供飘字/音效等反馈使用）。</summary>
+        public bool IsCritical { get; }
     }
 
     /// <summary>

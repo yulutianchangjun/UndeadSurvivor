@@ -83,8 +83,9 @@ namespace UndeadSurvivor.Tests.PlayMode
             // 阶段三：武器组件、对象池与调试生成器
             var inventory = player.GetComponent<WeaponInventory>();
             Assert.IsNotNull(inventory, "玩家应挂有 WeaponInventory");
-            Assert.AreEqual(3, inventory.Weapons.Count, "阶段三玩家应自带 3 把武器用于验证");
+            Assert.AreEqual(1, inventory.Weapons.Count, "阶段五起玩家初始只带 1 把手枪，其余武器通过商店购买");
             Assert.IsNotNull(inventory.ActiveWeapon);
+            Assert.AreEqual("pistol", inventory.ActiveWeapon.Definition.Id);
             Assert.IsNotNull(player.GetComponent<WeaponController>(), "玩家应挂有 WeaponController");
             Assert.IsNotNull(GameObject.Find("PoolManager"), "场景应包含 PoolManager");
             Assert.IsNotNull(UndeadSurvivor.Pooling.PoolManager.Instance, "PoolManager 应在 Awake 后可用");
@@ -97,6 +98,12 @@ namespace UndeadSurvivor.Tests.PlayMode
             Assert.IsNotNull(GameObject.Find("WaveManager"), "场景应包含 WaveManager");
             Assert.IsNotNull(GameObject.Find("SpawnManager"), "场景应包含 SpawnManager");
             Assert.IsNotNull(GameObject.Find("DropManager"), "场景应包含 DropManager");
+
+            // 阶段五：属性/增幅/商店系统与临时交互层
+            Assert.IsNotNull(player.GetComponent<UndeadSurvivor.Characters.CharacterStats>(), "玩家应挂有 CharacterStats");
+            Assert.IsNotNull(player.GetComponent<UndeadSurvivor.Upgrades.UpgradeManager>(), "玩家应挂有 UpgradeManager");
+            Assert.IsNotNull(GameObject.Find("ShopManager"), "场景应包含 ShopManager");
+            Assert.IsNotNull(GameObject.Find("GameManager").GetComponent<UndeadSurvivor.UI.DebugStage5Overlay>(), "场景应包含阶段五临时交互层");
 
             // 阶段二修复：预制体无法保存场景引用，PlayerController 应在运行时回退拿到 GameManager
             var playerController = player.GetComponent<PlayerController>();

@@ -106,6 +106,65 @@ namespace UndeadSurvivor.Combat
             return added;
         }
 
+        /// <summary>是否已经拥有指定配置的武器（商店防重复购买用）。</summary>
+        public bool HasWeapon(WeaponDefinition definition)
+        {
+            if (definition == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < _weapons.Count; i++)
+            {
+                if (_weapons[i].Definition == definition)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 添加一把新武器（商店购买武器时调用），并自动切换到这把新武器。
+        /// 同配置武器只会被添加一次（由调用方先用 HasWeapon 校验）。
+        /// </summary>
+        /// <returns>新创建的武器运行时实例；配置为空时返回 null。</returns>
+        public WeaponInstance AddWeapon(WeaponDefinition definition)
+        {
+            if (definition == null)
+            {
+                return null;
+            }
+
+            var instance = new WeaponInstance(definition);
+            _weapons.Add(instance);
+            int index = _weapons.Count - 1;
+
+            if (index == 0)
+            {
+                ActiveIndex = 0;
+                OnWeaponChanged?.Invoke(instance);
+                NotifyAmmoChanged();
+            }
+            else
+            {
+                Equip(index);
+            }
+
+            return instance;
+        }
+
+        /// <summary>当前武器是否还能继续补充备用弹药（备用已满时购买弹药无意义）。</summary>
+        public bool CanAddReserveAmmoToActive
+        {
+            get
+            {
+                WeaponInstance active = ActiveWeapon;
+                return active != null && active.ReserveAmmo < active.Definition.MaxReserveAmmo;
+            }
+        }
+
         /// <summary>广播当前武器的弹药数量（开火/换弹完成后由 WeaponController 调用）。</summary>
         public void NotifyAmmoChanged()
         {

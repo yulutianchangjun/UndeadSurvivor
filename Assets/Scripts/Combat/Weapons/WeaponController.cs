@@ -18,6 +18,7 @@ namespace UndeadSurvivor.Combat
         [SerializeField] private WeaponInventory inventory;
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private CharacterAnimation characterAnimation;
+        [SerializeField] private CharacterStats stats;
         [SerializeField] private GameManager gameManager;
 
         [Header("Muzzle")]
@@ -29,6 +30,12 @@ namespace UndeadSurvivor.Combat
             if (gameManager == null)
             {
                 gameManager = GameManager.Instance;
+            }
+
+            // 玩家属性组件（未在 Inspector 连接时取同物体组件）
+            if (stats == null)
+            {
+                stats = GetComponent<CharacterStats>();
             }
         }
 
@@ -43,6 +50,12 @@ namespace UndeadSurvivor.Combat
             if (active == null)
             {
                 return;
+            }
+
+            // 弹匣容量增幅随时可能变化（升级/商店），每帧廉价同步一次到当前武器实例
+            if (stats != null)
+            {
+                active.SetMagazineBonus(Mathf.FloorToInt(stats.Get(StatType.MagazineSize)));
             }
 
             // 计时器在本帧先推进（暂停时 Time.deltaTime = 0，不会推进）
@@ -131,17 +144,34 @@ namespace UndeadSurvivor.Combat
             Vector2 aimDirection = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.right;
             Vector2 origin = (Vector2)transform.position + muzzleOffset;
 
-            // 阶段五：此处伤害会叠加 CharacterStats 的伤害/暴击属性
+            // 伤害 = 武器基础伤害 × 伤害倍率；再按暴击率判定是否暴击并乘暴击伤害倍率
+            float damageMultiplier = stats != null ? stats.Get(StatType.Damage) : 1f;
+            float damage = definition.BaseDamage * damageMultiplier;
+            bool isCritical = false;
+            if (stats != null)
+            {
+                float critChance = stats.Get(StatType.CritChance);
+                if (critChance > 0f && Random.value < critChance)
+                {
+                    isCritical = true;
+                    damage *= stats.Get(StatType.CritDamage);
+                }
+            }
+
             var context = new FireContext(
                 definition,
                 origin,
                 aimDirection,
-                definition.BaseDamage,
+                damage,
                 gameObject,
-                this);
+                this,
+                isCritical);
 
             FireStrategyFactory.Get(definition.FirePattern).Fire(context);
-            weapon.NotifyFired();
+
+            // 实际射击间隔 = 配置间隔 ÷ 射速倍率（保底 0.05 秒防止除零）
+            float fireRate = stats != null ? stats.Get(StatType.FireRate) : 1f;
+            weapon.NotifyFired(definition.FireInterval / Mathf.Max(0.05f, fireRate));
             inventory.NotifyAmmoChanged();
             return true;
         }
@@ -162,8 +192,11 @@ namespace UndeadSurvivor.Combat
                 return false;
             }
 
-            // 阶段五：实际换弹时长 = ReloadTime / (1 + reloadSpeed 增幅)
-            if (!weapon.TryStartReload())
+            // 实际换弹时长 = 配置换弹时间 ÷ 装弹速度倍率（保底 0.05 秒）
+            float reloadSpeed = stats != null ? stats.Get(StatType.ReloadSpeed) : 1f;
+            float reloadTime = weapon.Definition.ReloadTime / Mathf.Max(0.05f, reloadSpeed);
+
+            if (!weapon.TryStartReload(reloadTime))
             {
                 return false;
             }

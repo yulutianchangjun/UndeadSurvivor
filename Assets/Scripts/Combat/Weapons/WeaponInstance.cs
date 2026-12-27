@@ -18,6 +18,8 @@ namespace UndeadSurvivor.Combat
             ReserveAmmo = Mathf.Min(definition.StartingReserveAmmo, definition.MaxReserveAmmo);
         }
 
+        private int _magazineBonus;
+
         /// <summary>枪械配置（只读）。</summary>
         public WeaponDefinition Definition { get; }
 
@@ -39,8 +41,33 @@ namespace UndeadSurvivor.Combat
         /// <summary>本次换弹总时长（秒），用于进度显示。</summary>
         public float ReloadDuration { get; private set; }
 
-        /// <summary>弹匣是否已满。</summary>
-        public bool IsMagazineFull => AmmoInMagazine >= Definition.MagazineSize;
+        /// <summary>
+        /// 当前弹匣容量 = 武器配置容量 + 弹匣增幅（CharacterStats.MagazineSize）。
+        /// 运行时状态，不写回 WeaponDefinition。
+        /// </summary>
+        public int MagazineCapacity => Mathf.Max(1, Definition.MagazineSize + _magazineBonus);
+
+        /// <summary>弹匣是否已满（按当前实际容量判断）。</summary>
+        public bool IsMagazineFull => AmmoInMagazine >= MagazineCapacity;
+
+        /// <summary>
+        /// 设置额外弹匣容量加成（阶段五由 WeaponController 按 CharacterStats.MagazineSize 同步）。
+        /// 加成减少导致当前子弹超出容量时会被压到新容量。
+        /// </summary>
+        public void SetMagazineBonus(int bonus)
+        {
+            bonus = Mathf.Max(0, bonus);
+            if (bonus == _magazineBonus)
+            {
+                return;
+            }
+
+            _magazineBonus = bonus;
+            if (AmmoInMagazine > MagazineCapacity)
+            {
+                AmmoInMagazine = MagazineCapacity;
+            }
+        }
 
         /// <summary>当前是否满足开火条件（无冷却、非换弹中、弹匣有弹）。</summary>
         public bool CanFire => !IsReloading && CooldownRemaining <= 0f && AmmoInMagazine > 0;
@@ -92,10 +119,13 @@ namespace UndeadSurvivor.Combat
             return true;
         }
 
-        /// <summary>开火成功后启动冷却计时。</summary>
-        public void NotifyFired()
+        /// <summary>
+        /// 开火成功后启动冷却计时。
+        /// </summary>
+        /// <param name="fireIntervalOverride">可选的实际射击间隔（阶段五由射速属性计算：配置间隔 ÷ FireRate）；负数使用配置值。</param>
+        public void NotifyFired(float fireIntervalOverride = -1f)
         {
-            CooldownRemaining = Definition.FireInterval;
+            CooldownRemaining = fireIntervalOverride >= 0f ? fireIntervalOverride : Definition.FireInterval;
         }
 
         /// <summary>
@@ -150,7 +180,7 @@ namespace UndeadSurvivor.Combat
 
         private void FinishReload()
         {
-            int needed = Definition.MagazineSize - AmmoInMagazine;
+            int needed = MagazineCapacity - AmmoInMagazine;
             int loaded = Mathf.Min(needed, ReserveAmmo);
             AmmoInMagazine += loaded;
             ReserveAmmo -= loaded;

@@ -39,6 +39,10 @@ namespace UndeadSurvivor.Tests.EditMode
         [TestCase(GameState.Resting, GameState.Playing, true)]
         [TestCase(GameState.Resting, GameState.Shopping, true)]
         [TestCase(GameState.Shopping, GameState.Resting, true)]
+        // 阶段五：休整期捡到经验升级可进入 LevelUp，选择完回到 Resting
+        [TestCase(GameState.Resting, GameState.LevelUp, true)]
+        [TestCase(GameState.LevelUp, GameState.Resting, true)]
+        [TestCase(GameState.LevelUp, GameState.Shopping, false)]
         [TestCase(GameState.Playing, GameState.LevelUp, true)]
         [TestCase(GameState.LevelUp, GameState.Playing, true)]
         [TestCase(GameState.Playing, GameState.GameOver, true)]

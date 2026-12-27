@@ -19,9 +19,11 @@ namespace UndeadSurvivor.Characters
         [SerializeField] private CharacterHealth health;
         [SerializeField] private CharacterStateController stateController;
         [SerializeField] private CharacterAnimation characterAnimation;
+        [SerializeField] private CharacterStats stats;
         [SerializeField] private GameManager gameManager;
 
         [Header("Movement")]
+        [Tooltip("未挂 CharacterStats 时使用的移动速度兜底值；挂了属性组件后以 MoveSpeed 最终属性为准。")]
         [SerializeField, Min(0f)] private float moveSpeed = 4.5f;
 
         /// <summary>最近一次移动的水平朝向（1 右 / -1 左），供后续武器瞄准参考。</summary>
@@ -29,16 +31,30 @@ namespace UndeadSurvivor.Characters
 
         private Rigidbody2D _body;
         private Vector2 _moveDirection;
+        private float _currentMoveSpeed;
 
         private void Awake()
         {
             _body = GetComponent<Rigidbody2D>();
 
-            // Prefab 不能持久引用场景对象：若 Inspector 未连接（从预制体实例化时必为空），回退到场景内的 GameManager
+            // 预制体不能持久引用场景对象：若 Inspector 未连接（从预制体实例化时必为空），回退到场景内的 GameManager
             if (gameManager == null)
             {
                 gameManager = GameManager.Instance;
             }
+
+            if (stats == null)
+            {
+                stats = GetComponent<CharacterStats>();
+            }
+
+            RefreshMoveSpeed();
+        }
+
+        /// <summary>按属性组件刷新当前移动速度（未挂属性组件时用序列化兜底值）。</summary>
+        private void RefreshMoveSpeed()
+        {
+            _currentMoveSpeed = stats != null ? stats.Get(StatType.MoveSpeed) : moveSpeed;
         }
 
         private void OnEnable()
@@ -104,6 +120,9 @@ namespace UndeadSurvivor.Characters
                 return;
             }
 
+            // 增幅可能随时改变移速，每次移动前读取最终属性
+            RefreshMoveSpeed();
+
             Vector2 direction = input.MoveDirection;
             _moveDirection = direction;
 
@@ -123,7 +142,7 @@ namespace UndeadSurvivor.Characters
         private void FixedUpdate()
         {
             // 暂停时 timeScale = 0，FixedUpdate 不会执行；恢复后 _moveDirection 已在停用时清零
-            _body.velocity = _moveDirection * moveSpeed;
+            _body.velocity = _moveDirection * _currentMoveSpeed;
         }
 
         /// <summary>当前是否允许玩家操作：全局状态允许输入，且角色状态允许移动。</summary>

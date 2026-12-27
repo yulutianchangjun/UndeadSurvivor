@@ -24,6 +24,7 @@ namespace UndeadSurvivor.Combat
         private int _pierceRemaining;
         private float _hitRadius = 0.12f;
         private GameObject _owner;
+        private bool _isCritical;
 
         /// <summary>
         /// 从对象池生成一枚已发射的子弹。
@@ -34,7 +35,7 @@ namespace UndeadSurvivor.Combat
         /// <param name="damage">伤害值（正数）。</param>
         /// <param name="owner">开火者，命中检测时忽略它自身；后续击杀归属也用它。</param>
         /// <returns>生成的子弹；参数缺失或对象池不可用时返回 null。</returns>
-        public static Projectile Spawn(WeaponDefinition definition, Vector2 origin, Vector2 direction, float damage, GameObject owner)
+        public static Projectile Spawn(WeaponDefinition definition, Vector2 origin, Vector2 direction, float damage, GameObject owner, bool isCritical = false)
         {
             if (definition == null || definition.ProjectilePrefab == null || PoolManager.Instance == null)
             {
@@ -51,12 +52,12 @@ namespace UndeadSurvivor.Combat
                 return null;
             }
 
-            projectile.Launch(definition, origin, direction, damage, owner);
+            projectile.Launch(definition, origin, direction, damage, owner, isCritical);
             return projectile;
         }
 
         /// <summary>初始化飞行参数（由 Spawn 调用，或由测试直接调用）。</summary>
-        public void Launch(WeaponDefinition definition, Vector2 origin, Vector2 direction, float damage, GameObject owner)
+        public void Launch(WeaponDefinition definition, Vector2 origin, Vector2 direction, float damage, GameObject owner, bool isCritical = false)
         {
             _direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.right;
             _speed = definition.ProjectileSpeed;
@@ -65,6 +66,7 @@ namespace UndeadSurvivor.Combat
             _pierceRemaining = definition.PierceCount;
             _hitRadius = definition.ProjectileHitRadius;
             _owner = owner;
+            _isCritical = isCritical;
             _alreadyHit.Clear();
 
             transform.position = origin;
@@ -125,7 +127,7 @@ namespace UndeadSurvivor.Combat
                     }
 
                     _alreadyHit.Add(hitCollider);
-                    damageable.TakeDamage(new DamageInfo(_damage, _owner, hit.point));
+                    damageable.TakeDamage(new DamageInfo(_damage, _owner, hit.point, _isCritical));
 
                     if (_pierceRemaining <= 0)
                     {

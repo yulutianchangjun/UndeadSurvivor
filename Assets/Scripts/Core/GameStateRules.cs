@@ -65,10 +65,12 @@ namespace UndeadSurvivor.Core
                 case GameState.Resting:
                     return to == GameState.Playing
                         || to == GameState.Shopping
+                        || to == GameState.LevelUp
                         || to == GameState.GameOver;
 
                 case GameState.LevelUp:
-                    return to == GameState.Playing;
+                    return to == GameState.Playing
+                        || to == GameState.Resting;
 
                 case GameState.Shopping:
                     return to == GameState.Resting;

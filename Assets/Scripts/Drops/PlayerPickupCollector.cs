@@ -1,4 +1,5 @@
 using UnityEngine;
+using UndeadSurvivor.Characters;
 using UndeadSurvivor.Combat;
 using UndeadSurvivor.Economy;
 using UndeadSurvivor.Experience;
@@ -17,12 +18,14 @@ namespace UndeadSurvivor.Drops
         [SerializeField] private Wallet wallet;
         [SerializeField] private ExperienceManager experienceManager;
         [SerializeField] private WeaponInventory weaponInventory;
+        [SerializeField] private CharacterStats stats;
 
         private void Awake()
         {
             if (wallet == null) wallet = GetComponent<Wallet>();
             if (experienceManager == null) experienceManager = GetComponent<ExperienceManager>();
             if (weaponInventory == null) weaponInventory = GetComponent<WeaponInventory>();
+            if (stats == null) stats = GetComponent<CharacterStats>();
         }
 
         /// <summary>
@@ -46,7 +49,14 @@ namespace UndeadSurvivor.Drops
 
                 case PickupType.Experience:
                     if (experienceManager == null) return false;
-                    experienceManager.AddExperience(pickup.Amount);
+                    // 经验获取倍率（ExperienceGain）在此生效：实际经验 = 掉落数量 × 倍率（取整，至少 1）
+                    int gained = pickup.Amount;
+                    if (stats != null)
+                    {
+                        gained = Mathf.Max(1, Mathf.RoundToInt(pickup.Amount * stats.Get(StatType.ExperienceGain)));
+                    }
+
+                    experienceManager.AddExperience(gained);
                     return true;
 
                 case PickupType.Ammo:

@@ -66,7 +66,7 @@ namespace UndeadSurvivor.UI
                 WeaponInstance active = weaponInventory.ActiveWeapon;
                 string reloadState = active.IsReloading ? "  [换弹中]" : string.Empty;
                 GUI.Label(new Rect(x, y, boxWidth, lineHeight),
-                    $"Weapon ({weaponInventory.ActiveIndex + 1}/{weaponInventory.Weapons.Count}): {active.Definition.DisplayName}   Ammo: {active.AmmoInMagazine}/{active.Definition.MagazineSize}  Reserve: {active.ReserveAmmo}{reloadState}",
+                    $"Weapon ({weaponInventory.ActiveIndex + 1}/{weaponInventory.Weapons.Count}): {active.Definition.DisplayName}   Ammo: {active.AmmoInMagazine}/{active.MagazineCapacity}  Reserve: {active.ReserveAmmo}{reloadState}",
                     _labelStyle);
             }
 
