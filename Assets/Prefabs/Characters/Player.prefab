@@ -20,6 +20,9 @@ GameObject:
   - component: {fileID: 6380272584206235420}
   - component: {fileID: 1048372444109998199}
   - component: {fileID: 8948974735058822989}
+  - component: {fileID: 7571850947929232779}
+  - component: {fileID: 683631412684116439}
+  - component: {fileID: 2017114942825140003}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -289,3 +292,44 @@ MonoBehaviour:
   characterAnimation: {fileID: 1385917316777850345}
   gameManager: {fileID: 0}
   muzzleOffset: {x: 0, y: 0.45}
+--- !u!114 &7571850947929232779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7792182117886944661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d41987df0db2d744c89aa793e08aeb0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  startingCoins: 0
+--- !u!114 &683631412684116439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7792182117886944661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 943191d3825599145b6c865fc088585f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  curveConfig: {fileID: 11400000, guid: e385d6d229d954242bfee61af0b22ed9, type: 2}
+--- !u!114 &2017114942825140003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7792182117886944661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f00663b4d542784cb5009d2aa266a98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  wallet: {fileID: 7571850947929232779}
+  experienceManager: {fileID: 683631412684116439}
+  weaponInventory: {fileID: 1048372444109998199}

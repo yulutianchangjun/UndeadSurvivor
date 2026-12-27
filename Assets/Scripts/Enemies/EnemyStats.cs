@@ -1,4 +1,5 @@
 using UnityEngine;
+using UndeadSurvivor.Waves;
 
 namespace UndeadSurvivor.Enemies
 {
@@ -26,8 +27,20 @@ namespace UndeadSurvivor.Enemies
         /// <summary>本只怪的攻击距离。</summary>
         public float AttackRange { get; private set; }
 
-        /// <summary>按敌人配置计算属性（阶段三为基础值，阶段四在此叠加波次成长）。</summary>
+        /// <summary>按敌人配置计算第 1 波基础属性。</summary>
         public void Apply(EnemyDefinition definition)
+        {
+            Apply(definition, 1, null);
+        }
+
+        /// <summary>
+        /// 按敌人配置 + 波次 + 成长配置计算本只怪的属性快照。
+        /// 只在敌人生成时调用一次；成长结果不写回 EnemyDefinition。
+        /// </summary>
+        /// <param name="definition">敌人基础配置。</param>
+        /// <param name="wave">当前波次（从 1 开始）。</param>
+        /// <param name="scaling">波次成长配置；为 null 时使用基础值。</param>
+        public void Apply(EnemyDefinition definition, int wave, WaveScalingConfig scaling)
         {
             if (definition == null)
             {
@@ -35,9 +48,19 @@ namespace UndeadSurvivor.Enemies
                 return;
             }
 
-            MaxHealth = Mathf.Max(1, definition.MaxHealth);
-            MoveSpeed = definition.MoveSpeed;
-            AttackDamage = definition.AttackDamage;
+            if (scaling != null)
+            {
+                MaxHealth = scaling.ScaleHealth(definition.MaxHealth, wave);
+                MoveSpeed = scaling.ScaleMoveSpeed(definition.MoveSpeed, wave);
+                AttackDamage = scaling.ScaleDamage(definition.AttackDamage, wave);
+            }
+            else
+            {
+                MaxHealth = Mathf.Max(1, definition.MaxHealth);
+                MoveSpeed = definition.MoveSpeed;
+                AttackDamage = definition.AttackDamage;
+            }
+
             AttackInterval = definition.AttackInterval;
             AttackRange = definition.AttackRange;
         }

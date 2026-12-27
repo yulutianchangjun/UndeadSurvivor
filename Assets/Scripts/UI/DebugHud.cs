@@ -2,12 +2,15 @@ using UnityEngine;
 using UndeadSurvivor.Characters;
 using UndeadSurvivor.Combat;
 using UndeadSurvivor.Core;
+using UndeadSurvivor.Economy;
+using UndeadSurvivor.Experience;
+using UndeadSurvivor.Waves;
 
 namespace UndeadSurvivor.UI
 {
     /// <summary>
-    /// 【阶段三临时调试 HUD】用 OnGUI 直接绘制当前状态、生命值、当前武器与按键提示。
-    /// 为什么临时存在：正式 UGUI HUD 在阶段七实现；本组件用于肉眼确认状态机、暂停、死亡与武器弹药变化。
+    /// 【阶段四临时调试 HUD】用 OnGUI 直接绘制全局状态、生命、武器弹药、金币、等级经验与波次计数。
+    /// 为什么临时存在：正式 UGUI HUD 在阶段七实现；本组件用于肉眼确认状态机、暂停、死亡、武器与波次流程。
     /// OnGUI 不受 Time.timeScale 影响，暂停时仍可显示；阶段七完成后应删除本组件。
     /// </summary>
     [DisallowMultipleComponent]
@@ -16,6 +19,9 @@ namespace UndeadSurvivor.UI
         [SerializeField] private GameManager gameManager;
         [SerializeField] private CharacterHealth playerHealth;
         [SerializeField] private WeaponInventory weaponInventory;
+        [SerializeField] private Wallet wallet;
+        [SerializeField] private ExperienceManager experienceManager;
+        [SerializeField] private WaveManager waveManager;
 
         private GUIStyle _labelStyle;
         private GUIStyle _bannerStyle;
@@ -32,8 +38,8 @@ namespace UndeadSurvivor.UI
             const float x = 20f;
             float y = 16f;
             float lineHeight = _labelStyle.fontSize + 10f;
-            const float boxWidth = 980f;
-            const int lineCount = 6;
+            const float boxWidth = 1180f;
+            const int lineCount = 9;
             float boxHeight = lineHeight * lineCount + 20f;
 
             Color previousColor = GUI.color;
@@ -41,9 +47,11 @@ namespace UndeadSurvivor.UI
             GUI.DrawTexture(new Rect(x - 10f, y - 8f, boxWidth, boxHeight), Texture2D.whiteTexture);
             GUI.color = previousColor;
 
+            // 第 1 行：全局状态
             GUI.Label(new Rect(x, y, boxWidth, lineHeight), $"GameState: {gameManager.CurrentState}", _labelStyle);
             y += lineHeight;
 
+            // 第 2 行：生命
             if (playerHealth != null)
             {
                 GUI.Label(new Rect(x, y, boxWidth, lineHeight),
@@ -52,6 +60,7 @@ namespace UndeadSurvivor.UI
 
             y += lineHeight;
 
+            // 第 3 行：当前武器与弹药
             if (weaponInventory != null && weaponInventory.ActiveWeapon != null)
             {
                 WeaponInstance active = weaponInventory.ActiveWeapon;
@@ -62,8 +71,31 @@ namespace UndeadSurvivor.UI
             }
 
             y += lineHeight;
+
+            // 第 4 行：金币 + 等级/经验
+            string coinText = wallet != null ? $"Coins: {wallet.Coins}" : "Coins: -";
+            string expText = experienceManager != null
+                ? $"Lv {experienceManager.Level}  Exp: {experienceManager.CurrentExperience}/{experienceManager.ExperienceToNextLevel}"
+                : "Lv -";
+            GUI.Label(new Rect(x, y, boxWidth, lineHeight), $"{coinText}    {expText}", _labelStyle);
+            y += lineHeight;
+
+            // 第 5 行：波次与三计数器
+            if (waveManager != null)
+            {
+                string restText = waveManager.Phase == WavePhase.Resting
+                    ? $"  Rest: {waveManager.RestTimeRemaining:F1}s"
+                    : string.Empty;
+                GUI.Label(new Rect(x, y, boxWidth, lineHeight),
+                    $"Wave: {waveManager.CurrentWave}  Phase: {waveManager.Phase}  Remaining: {waveManager.RemainingEnemies}  (Alive {waveManager.AliveCount} + ToSpawn {waveManager.RemainingToSpawn} / Total {waveManager.TotalToSpawn}){restText}",
+                    _labelStyle);
+            }
+
+            y += lineHeight;
+
+            // 操作提示
             GUI.Label(new Rect(x, y, boxWidth * 2f, lineHeight),
-                "WASD 移动 | 鼠标瞄准 左键射击 | R 换弹 | Q/1-3 切枪 | E 生成敌人 | Esc 暂停", _labelStyle);
+                "WASD 移动 | 鼠标左键射击 | R 换弹 | Q/1-3 切枪 | Esc 暂停 | 靠近拾取金币/经验/弹药", _labelStyle);
 
             if (gameManager.CurrentState == GameState.Paused)
             {
@@ -73,7 +105,7 @@ namespace UndeadSurvivor.UI
             {
                 DrawBanner("游戏结束 — R 重新开始 / M 返回主菜单");
 
-                // 阶段三临时入口：正式按钮在阶段七的 GameOverPanel 中实现
+                // 阶段四临时入口：正式按钮在阶段七的 GameOverPanel 中实现
                 if (Input.GetKeyDown(KeyCode.R))
                 {
                     gameManager.RestartGame();

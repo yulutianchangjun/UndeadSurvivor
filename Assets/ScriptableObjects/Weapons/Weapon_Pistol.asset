@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: pistol
   displayName: Pistol
-  icon: {fileID: 1688017775, guid: 2a0b6a06b8128274fb3fab41a158b3d0, type: 3}
+  icon: {fileID: 226997996, guid: 2a0b6a06b8128274fb3fab41a158b3d0, type: 3}
   description: "\u53EF\u9760\u7684\u5355\u53D1\u624B\u67AA\uFF0C\u5F39\u836F\u5145\u8DB3\u3002"
   baseDamage: 12
   fireInterval: 0.22

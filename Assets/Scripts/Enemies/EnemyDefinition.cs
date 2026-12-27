@@ -1,4 +1,5 @@
 using UnityEngine;
+using UndeadSurvivor.Drops;
 
 namespace UndeadSurvivor.Enemies
 {
@@ -25,6 +26,10 @@ namespace UndeadSurvivor.Enemies
         [SerializeField, Min(0.05f)] private float attackInterval = 1f;
         [SerializeField, Min(0.1f)] private float attackRange = 0.9f;
 
+        [Header("Rewards")]
+        [Tooltip("死亡时使用的掉落表（由 DropManager 读取）；为空表示不掉落。")]
+        [SerializeField] private DropTable dropTable;
+
         /// <summary>唯一 ID。</summary>
         public string Id => id;
 
@@ -48,5 +53,8 @@ namespace UndeadSurvivor.Enemies
 
         /// <summary>可发起攻击的距离（单位）。</summary>
         public float AttackRange => attackRange;
+
+        /// <summary>死亡掉落表（可为 null）。</summary>
+        public DropTable DropTable => dropTable;
     }
 }

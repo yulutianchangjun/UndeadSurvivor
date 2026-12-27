@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: shotgun
   displayName: Shotgun
-  icon: {fileID: 226997996, guid: 2a0b6a06b8128274fb3fab41a158b3d0, type: 3}
+  icon: {fileID: 1688017775, guid: 2a0b6a06b8128274fb3fab41a158b3d0, type: 3}
   description: "\u8FD1\u8DDD\u79BB\u6563\u5C04\u9730\u5F39\uFF0C\u4E00\u6B21\u4E94\u53D1\u3002"
   baseDamage: 7
   fireInterval: 0.75

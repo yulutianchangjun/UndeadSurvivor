@@ -85,6 +85,27 @@ namespace UndeadSurvivor.Combat
             return Equip((ActiveIndex + 1) % _weapons.Count);
         }
 
+        /// <summary>
+        /// 为当前武器补充备用弹药（弹药掉落物拾取时调用）。
+        /// </summary>
+        /// <returns>实际补充的数量（可能因达到上限而少于 amount，甚至为 0）。</returns>
+        public int AddReserveAmmoToActive(int amount)
+        {
+            WeaponInstance active = ActiveWeapon;
+            if (active == null || amount <= 0)
+            {
+                return 0;
+            }
+
+            int added = active.AddReserveAmmo(amount);
+            if (added > 0)
+            {
+                NotifyAmmoChanged();
+            }
+
+            return added;
+        }
+
         /// <summary>广播当前武器的弹药数量（开火/换弹完成后由 WeaponController 调用）。</summary>
         public void NotifyAmmoChanged()
         {

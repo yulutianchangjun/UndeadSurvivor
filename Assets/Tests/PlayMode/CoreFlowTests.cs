@@ -26,7 +26,8 @@ namespace UndeadSurvivor.Tests.PlayMode
         {
             if (_managerGo != null)
             {
-                Object.Destroy(_managerGo);
+                // 立即销毁以确保 GameManager.Instance 在本用例结束时清零，不污染后续用例
+                Object.DestroyImmediate(_managerGo);
                 _managerGo = null;
             }
 

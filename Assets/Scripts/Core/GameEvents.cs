@@ -36,5 +36,23 @@ namespace UndeadSurvivor.Core
         {
             EnemyDied?.Invoke(enemy);
         }
+
+        /// <summary>新一波开始。发布者：WaveManager；订阅者：UI / 调试（阶段五＋可接波次提示）。参数为波次号。</summary>
+        public static event Action<int> WaveStarted;
+
+        /// <summary>发布新一波开始事件。</summary>
+        public static void RaiseWaveStarted(int wave)
+        {
+            WaveStarted?.Invoke(wave);
+        }
+
+        /// <summary>一波清空进入休整。发布者：WaveManager；订阅者：UI / 调试等。参数为刚结束的波次号。</summary>
+        public static event Action<int> WaveCompleted;
+
+        /// <summary>发布一波结束事件。</summary>
+        public static void RaiseWaveCompleted(int wave)
+        {
+            WaveCompleted?.Invoke(wave);
+        }
     }
 }

@@ -10,15 +10,43 @@ using UndeadSurvivor.Core;
 namespace UndeadSurvivor.Tests.PlayMode
 {
     /// <summary>
-    /// 场景冒烟测试：验证 Game 场景能够加载，且核心对象与引用装配完整。
-    /// 依赖 Build Settings 中已包含 Game 场景（Stage2Setup 已写入）。
+    /// 场景冒烟测试：以附加方式加载 Game 场景，验证核心对象与引用装配完整。
+    /// 为什么用 Additive 并在 TearDown 卸载：避免场景里的 GameManager / DropManager / PoolManager 等
+    /// 单例与事件订阅残留到后续 PlayMode 测试中造成互相污染。
     /// </summary>
     public class GameSceneSmokeTests
     {
+        [UnityTearDown]
+        public IEnumerator UnloadGameScene()
+        {
+            Scene scene = SceneManager.GetSceneByName(SceneNames.Game);
+            if (scene.IsValid() && scene.isLoaded)
+            {
+                yield return SceneManager.UnloadSceneAsync(scene);
+                yield return null;
+            }
+
+            if (SceneManager.GetActiveScene().name == SceneNames.Game)
+            {
+                Scene fallback = SceneManager.CreateScene("SmokeFallback");
+                SceneManager.SetActiveScene(fallback);
+            }
+
+            Time.timeScale = 1f;
+        }
+
         [UnityTest]
         public IEnumerator GameScene_Loads_WithCoreObjectsWired()
         {
-            SceneManager.LoadScene(SceneNames.Game);
+            AsyncOperation load = SceneManager.LoadSceneAsync(SceneNames.Game, LoadSceneMode.Additive);
+            Assert.IsNotNull(load, "Game 场景应已加入 Build Settings");
+            while (!load.isDone)
+            {
+                yield return null;
+            }
+
+            Scene gameScene = SceneManager.GetSceneByName(SceneNames.Game);
+            SceneManager.SetActiveScene(gameScene);
             yield return null;
             yield return null;
 
@@ -60,7 +88,15 @@ namespace UndeadSurvivor.Tests.PlayMode
             Assert.IsNotNull(player.GetComponent<WeaponController>(), "玩家应挂有 WeaponController");
             Assert.IsNotNull(GameObject.Find("PoolManager"), "场景应包含 PoolManager");
             Assert.IsNotNull(UndeadSurvivor.Pooling.PoolManager.Instance, "PoolManager 应在 Awake 后可用");
-            Assert.IsNotNull(GameObject.Find("DevEnemySpawner"), "阶段三应存在临时刷怪器");
+
+            // 阶段四：拾取组件与波次/生成/掉落管理器；临时刷怪器已移除
+            Assert.IsNull(GameObject.Find("DevEnemySpawner"), "阶段四应移除临时刷怪器");
+            Assert.IsNotNull(player.GetComponent<UndeadSurvivor.Economy.Wallet>(), "玩家应挂有 Wallet");
+            Assert.IsNotNull(player.GetComponent<UndeadSurvivor.Experience.ExperienceManager>(), "玩家应挂有 ExperienceManager");
+            Assert.IsNotNull(player.GetComponent<UndeadSurvivor.Drops.PlayerPickupCollector>(), "玩家应挂有 PlayerPickupCollector");
+            Assert.IsNotNull(GameObject.Find("WaveManager"), "场景应包含 WaveManager");
+            Assert.IsNotNull(GameObject.Find("SpawnManager"), "场景应包含 SpawnManager");
+            Assert.IsNotNull(GameObject.Find("DropManager"), "场景应包含 DropManager");
 
             // 阶段二修复：预制体无法保存场景引用，PlayerController 应在运行时回退拿到 GameManager
             var playerController = player.GetComponent<PlayerController>();

@@ -12,7 +12,6 @@ using UndeadSurvivor.Combat;
 using UndeadSurvivor.Enemies;
 using UndeadSurvivor.Pooling;
 using UndeadSurvivor.UI;
-using UndeadSurvivor.Utilities;
 
 /// <summary>
 /// 阶段三一次性搭建脚本（Unity 菜单 Tools/Stage3/Setup Project 或批处理 -executeMethod Stage3Setup.Run）。
@@ -53,7 +52,7 @@ public static class Stage3Setup
 
             WeaponDefinition pistol = EnsureWeaponDefinition(
                 "Weapon_Pistol", "Pistol", "pistol", "可靠的单发手枪，弹药充足。",
-                FirePattern.Single, LoadSprite(PropsTexturePath, "Props_1"),
+                FirePattern.Single, LoadSprite(PropsTexturePath, "Props_2"),
                 baseDamage: 12f, fireInterval: 0.22f, magazineSize: 10, reloadTime: 1.2f,
                 range: 11f, projectileSpeed: 16f, pierceCount: 0,
                 projectilesPerShot: 1, spreadAngle: 0f, burstCount: 1, burstInterval: 0.05f,
@@ -71,7 +70,7 @@ public static class Stage3Setup
 
             WeaponDefinition shotgun = EnsureWeaponDefinition(
                 "Weapon_Shotgun", "Shotgun", "shotgun", "近距离散射霰弹，一次五发。",
-                FirePattern.Spread, LoadSprite(PropsTexturePath, "Props_2"),
+                FirePattern.Spread, LoadSprite(PropsTexturePath, "Props_1"),
                 baseDamage: 7f, fireInterval: 0.75f, magazineSize: 6, reloadTime: 1.9f,
                 range: 7.5f, projectileSpeed: 14f, pierceCount: 0,
                 projectilesPerShot: 5, spreadAngle: 32f, burstCount: 1, burstInterval: 0.05f,
@@ -386,27 +385,8 @@ public static class Stage3Setup
 
         poolSerialized.ApplyModifiedPropertiesWithoutUndo();
 
-        // --- 临时刷怪器（阶段四删除） ---
-        GameObject playerGo = GameObject.Find("Player");
-        var spawnerGo = GameObject.Find("DevEnemySpawner");
-        if (spawnerGo == null)
-        {
-            spawnerGo = new GameObject("DevEnemySpawner");
-        }
-
-        DevEnemySpawner spawner = spawnerGo.GetComponent<DevEnemySpawner>();
-        if (spawner == null)
-        {
-            spawner = spawnerGo.AddComponent<DevEnemySpawner>();
-        }
-
-        SetObjectReference(spawner, "enemyDefinition", enemyDefinition);
-        if (playerGo != null)
-        {
-            SetObjectReference(spawner, "target", playerGo.transform);
-        }
-
         // --- DebugHud 绑定武器背包（阶段七删除） ---
+        var playerGo = GameObject.Find("Player");
         var debugHud = UnityEngine.Object.FindObjectOfType<DebugHud>();
         if (debugHud != null && playerGo != null)
         {

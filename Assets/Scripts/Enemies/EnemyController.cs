@@ -1,6 +1,7 @@
 using UnityEngine;
 using UndeadSurvivor.Characters;
 using UndeadSurvivor.Pooling;
+using UndeadSurvivor.Waves;
 
 namespace UndeadSurvivor.Enemies
 {
@@ -80,13 +81,21 @@ namespace UndeadSurvivor.Enemies
             }
         }
 
+        /// <summary>初始化/重置一只敌人（第 1 波、无成长配置的简化重载，供测试或调试使用）。</summary>
+        public void Initialize(EnemyDefinition definition, Transform target)
+        {
+            Initialize(definition, target, 1, null);
+        }
+
         /// <summary>
         /// 初始化/重置一只敌人（出生或从对象池复用时调用）。
-        /// 顺序：按配置算属性 → 同步最大生命并回满 → 重置状态机/动画/攻击冷却/移动速度。
+        /// 顺序：按配置与波次成长算属性 → 同步最大生命并回满 → 重置状态机/动画/攻击冷却/移动速度。
         /// </summary>
         /// <param name="definition">敌人配置。</param>
         /// <param name="target">追击目标（玩家 Transform），可为 null（用于纯测试）。</param>
-        public void Initialize(EnemyDefinition definition, Transform target)
+        /// <param name="wave">当前波次（从 1 开始），用于成长计算。</param>
+        /// <param name="scaling">波次成长配置；为 null 时使用基础属性。</param>
+        public void Initialize(EnemyDefinition definition, Transform target, int wave, WaveScalingConfig scaling)
         {
             Definition = definition;
             _target = target;
@@ -95,7 +104,7 @@ namespace UndeadSurvivor.Enemies
 
             if (stats != null)
             {
-                stats.Apply(definition);
+                stats.Apply(definition, wave, scaling);
             }
 
             if (health != null)

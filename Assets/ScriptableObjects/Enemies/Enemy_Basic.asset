@@ -20,3 +20,4 @@ MonoBehaviour:
   attackDamage: 10
   attackInterval: 1
   attackRange: 0.9
+  dropTable: {fileID: 11400000, guid: 3742c8be433489f488d6ba019229820a, type: 2}
