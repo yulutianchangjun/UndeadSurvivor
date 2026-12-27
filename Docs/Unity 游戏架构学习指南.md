@@ -646,3 +646,16 @@ yield return new WaitForSeconds(context.Definition.BurstInterval);  // 受 timeS
 12. `MainMenuController.Awake` 为什么要 `Time.timeScale = 1f`？
 
 > 参考答案可在对应源码的 XML 注释中找到；读代码时把每个「为什么」与实现对照一遍，比记住 API 更有价值。
+
+---
+
+## 19. 从架构到构建与发布（延伸）
+
+代码架构合理，最后一步是把它变成一个**别人不装 Unity 也能运行的程序**。本项目的构建与发布方案见根目录 `BuildAndRelease.md`，与架构学习的关系：
+
+- **构建管线（Build Pipeline）**：`Assets/Editor/BuildScript.cs` 把「研发态工程」变成「发布态客户端」：应用推荐设置 → 校验场景顺序（`MainMenu` → `Game`）与配置（身份/图标/分辨率/后端）→ 清空输出目录 → `BuildPipeline.BuildPlayer` → 读取 `BuildReport` 判定成败 → Release 自动打 zip。入口分为 `BuildWindowsDevelopment`（含调试符号）与 `BuildWindowsRelease`（正式分发），`scripts/build-win64.ps1` 让 CI/命令行一条命令完成（等价于 Web 的 `npm run build`）。
+- **资源序列化（Asset Serialization）**：`Game.unity`、`Prefab`、`ScriptableObject` 都是 Unity 序列化资产，构建时被转换成 Player 可加载的数据；`.meta` 里的 GUID 决定引用关系（这就是为什么阶段七的「SO 必须一类一文件」会让资产在构建后为空）。`Assets/Editor/BuildScript.cs` 配置图标同样通过资产引用写入 `m_BuildTargetIcons`。
+- **平台兼容性（Platform Compatibility）**：同一份代码在 Windows 独立版用 Mono 后端、1920×1080 全屏；如果切 Android/WebGL，需要对应 Build Support 模块、输入方式（触屏/鼠标）与 UI 适配。当前只交付 Windows x86_64，其他平台仅作说明。
+- **发布验收**：构建不等于完成。`Assets/Scripts/Utilities/ReleaseSmokeRunner.cs` 让 Release `.exe` 在**没有 Unity 编辑器**的独立进程里自检 43 项（主菜单→场景→资源/SO→刷怪→暂停→升级→商店→宝箱→死亡），全部通过才退出码 0；这相当于在真实产物上跑一遍「可执行的交付规格」。它只由 `-smokeTest` 参数激活，不侵入正常玩法，是测试代码与发布流程结合的好例子。
+
+> 建议动手顺序：先按 `BuildAndRelease.md` 跑一次 `scripts/build-win64.ps1 -Configuration Release`，再解压 `Build/Release/UndeadSurvivor_Win64_v1.0.zip` 到工程外双击运行，最后对照 8.2 的人工验收清单点一遍——你会直观看到「架构里的每个系统」在发布包里依然协作正常。

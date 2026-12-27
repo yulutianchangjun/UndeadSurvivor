@@ -12,10 +12,11 @@
 | 运行 | 用 Unity 打开本目录 → 打开 `Assets/Scenes/MainMenu.unity` → Play → 点「开始游戏」 |
 | 也可直接运行 | 打开 `Assets/Scenes/Game.unity` → Play（首波 1 秒后开始） |
 | 测试 | `Window → General → Test Runner`：EditMode 85 / 85、PlayMode 39 / 39 通过（命令行见 `Docs/06_测试报告.md`） |
+| 构建发布 | `scripts/build-win64.ps1`（或编辑器菜单 `Tools/Build/...`）→ `Build/Release/Windows/` + `Build/Release/UndeadSurvivor_Win64_v1.0.zip`（Release 独立自检 43/43 通过；详见 `BuildAndRelease.md`） |
 
 **操作**：`WASD` 移动 · 鼠标瞄准 · 左键射击 · `R` 换弹 · `Q` / `1 2 3` 切枪 · `B` 商店（仅休整期）· `Esc` 暂停。
 
-更详细的运行、操作、界面、调参、打包与常见问题见 **`Docs/04_游戏运行说明.md`**。
+更详细的运行、操作、界面、调参、打包与常见问题见 **`Docs/04_游戏运行说明.md`**；构建、打包、发布验收与常见问题见 **`BuildAndRelease.md`**（根目录）。
 
 ## 游戏内容一览
 
@@ -74,15 +75,20 @@ Reference Project/
 │   ├── Prefabs/          Characters/Player、Enemies/Enemy_Basic、Projectiles/Bullet、Drops/Pickup_*、UI/UpgradeCard & ShopItemRow
 │   ├── Scenes/           MainMenu.unity、Game.unity
 │   ├── ScriptableObjects/ Characters、Enemies、Weapons、Drops、Waves、Experience、Upgrades、Shop
-│   ├── Scripts/          70 个运行时脚本（分层如上）
+│   ├── Scripts/          71 个运行时脚本（分层如上，含发布自检 ReleaseSmokeRunner）
 │   ├── Settings/         URP_2D_Pipeline / URP_2D_Renderer / Sprite_Lit.mat
-│   ├── Editor/           Stage2Setup ~ Stage7Setup（按阶段重建资产/场景的编辑器脚本）
+│   ├── Editor/           Stage2Setup ~ Stage7Setup（按阶段重建资产/场景）+ BuildScript（一键构建/打包/校验）
 │   └── Tests/            EditMode（4 类 85 项）、PlayMode（8 类 39 项）
 ├── Docs/                 设计与使用文档（见下）
+├── scripts/              build-win64.ps1（PowerShell 构建脚本）、build-win64.sh（Git Bash 版）
+├── Build/                构建产物（自动生成，已被 .gitignore 忽略）
+├── BuildAndRelease.md    构建与发布说明（开发版/正式版配置、产物、发布测试、验收清单）
 ├── ProjectSettings/      工程设置（URP、Build Settings 含两场景、旧 Input Both）
 ├── Packages/             manifest / lock
 └── .gitignore / .gitattributes / README.md
 ```
+
+> 构建产物示例：`Build/Release/Windows/UndeadSurvivor.exe`（完整目录，不能只发 exe）与 `Build/Release/UndeadSurvivor_Win64_v1.0.zip`（约 27.9 MB）；`Build/` 不纳入 Git。
 
 ## 文档索引（`Docs/`）
 
@@ -90,19 +96,21 @@ Reference Project/
 | --- | --- |
 | `01_架构设计.md` | 最初的架构方案：分层、10 张 Mermaid 图、关键决策、扩展指南、阶段计划与逐阶段实现偏差记录（阶段八补充在文末） |
 | `02_系统模块说明.md` | 按模块讲清每个类职责、事件订阅表、关键调用链、配置/场景/预制体清单、已知边界 |
-| `03_核心类职责说明.md` | 逐文件/逐类职责速查（70 个运行时脚本 + 6 个编辑器脚本 + 测试 + 枚举索引） |
+| `03_核心类职责说明.md` | 逐文件/逐类职责速查（71 个运行时脚本 + 7 个编辑器脚本 + 测试 + 枚举索引） |
 | `04_游戏运行说明.md` | 环境、运行入口、操作、界面、玩法流程、数值速查、快速验证技巧、测试命令、打包、FAQ、限制 |
 | `05_美术资源切片与动画配置说明.md` | 6 张图的导入设置、全部切片坐标/尺寸、用途映射、动画片段与 Animator 配置、新增素材流程 |
 | `06_测试报告.md` | 测试汇总（124 项通过）、各类覆盖、原始 25 项需求验证对照、缺陷与修复记录、手动验证清单、覆盖边界 |
 | `Unity 游戏架构学习指南.md` | **推荐先读**：按源码阅读顺序讲清「为什么这样设计」、Java→Unity 对照、各组件的取舍、真实踩坑、扩展步骤、自检题 |
 | `00_Git使用说明.md` | Unity 工程 Git 忽略规则、常用命令、远程推送、场景冲突、为何不用 LFS |
 | `阶段进度.md` | 阶段一至八的交付清单、每阶段测试结果与手动验证步骤 |
+| **`BuildAndRelease.md`**（根目录） | 构建与发布规范：Development / Release 两套配置、`BuildScript` 检查与打包流程、PowerShell / Bash / CLI 命令、发布目录与 zip 规范、无编辑器发布自检（43 项）、验收清单、体积优化、平台差异与延伸概念 |
 
 ## 测试与验证
 
 - 最近一次批处理运行：**EditMode 85/85、PlayMode 39/39 全部通过**（总计 124）。
 - 自动化覆盖：状态规则、属性公式、波次数量/特殊波/权重/成长、武器运行时、对象池复用与压力、武器开火/换弹/切枪/策略、子弹命中穿透、波次完整循环与休整、掉落拾取入账、升级暂停与连续升级、商店全流程与失败原因、特殊波宝箱与防重复/过滤、真实 `Game` 场景面板/HUD、主菜单场景、场景卸载清理静态事件/实例/时间流速、池化敌人复用碰撞体。
 - 需要人工确认的部分（真实键鼠输入手感、界面观感、平衡性）见 `06_测试报告.md` 第 6 节手动清单。
+- 发布包独立自检（`ReleaseSmokeRunner`，不经过 Unity 编辑器）：Release 与 Development 的独立 exe 各 **43/43 PASS，退出码 0**；命令与覆盖项见 `BuildAndRelease.md` 第 8 节。
 
 ## Git
 
