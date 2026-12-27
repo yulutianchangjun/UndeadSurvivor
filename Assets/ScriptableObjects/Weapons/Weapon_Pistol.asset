@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 392f00681194d8c4dbb44334e6d1362e, type: 3}
+  m_Name: Weapon_Pistol
+  m_EditorClassIdentifier: 
+  id: pistol
+  displayName: Pistol
+  icon: {fileID: 1688017775, guid: 2a0b6a06b8128274fb3fab41a158b3d0, type: 3}
+  description: "\u53EF\u9760\u7684\u5355\u53D1\u624B\u67AA\uFF0C\u5F39\u836F\u5145\u8DB3\u3002"
+  baseDamage: 12
+  fireInterval: 0.22
+  magazineSize: 10
+  reloadTime: 1.2
+  range: 11
+  projectileSpeed: 16
+  pierceCount: 0
+  firePattern: 0
+  projectilesPerShot: 1
+  spreadAngle: 0
+  burstCount: 1
+  burstInterval: 0.05
+  startingReserveAmmo: 80
+  maxReserveAmmo: 160
+  projectilePrefab: {fileID: 9104255648363798759, guid: 72c435066e24a4d4e8aad03b0876fa74, type: 3}
+  projectileHitRadius: 0.12

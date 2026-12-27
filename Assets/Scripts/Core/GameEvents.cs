@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace UndeadSurvivor.Core
 {
@@ -22,6 +23,18 @@ namespace UndeadSurvivor.Core
         public static void RaisePlayerDied()
         {
             PlayerDied?.Invoke();
+        }
+
+        /// <summary>
+        /// 任意敌人死亡。发布者：EnemyHealth（生命值归零后）；订阅者（阶段四接入）：WaveManager、DropManager 等。
+        /// 参数为死亡敌人所在的 GameObject（Core 层不引用 Enemies 类型，订阅方按需 GetComponent）。
+        /// </summary>
+        public static event Action<GameObject> EnemyDied;
+
+        /// <summary>发布敌人死亡事件。</summary>
+        public static void RaiseEnemyDied(GameObject enemy)
+        {
+            EnemyDied?.Invoke(enemy);
         }
     }
 }

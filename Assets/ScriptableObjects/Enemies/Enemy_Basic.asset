@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66deaf58344a2d444ad70f97562f71a9, type: 3}
+  m_Name: Enemy_Basic
+  m_EditorClassIdentifier: 
+  id: enemy_basic
+  displayName: Basic Enemy
+  prefab: {fileID: 328279784856055746, guid: 5d8bd7ca41b5a654b93c1b510a7d1c9d, type: 3}
+  maxHealth: 30
+  moveSpeed: 1.8
+  attackDamage: 10
+  attackInterval: 1
+  attackRange: 0.9

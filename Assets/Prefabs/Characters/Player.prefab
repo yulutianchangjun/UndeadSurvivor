@@ -18,7 +18,8 @@ GameObject:
   - component: {fileID: 4445583228901174919}
   - component: {fileID: 1385917316777850345}
   - component: {fileID: 6380272584206235420}
-  - component: {fileID: 4220934927699708722}
+  - component: {fileID: 1048372444109998199}
+  - component: {fileID: 8948974735058822989}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -191,6 +192,10 @@ MonoBehaviour:
   horizontalAxis: Horizontal
   verticalAxis: Vertical
   pauseKey: 27
+  reloadKey: 114
+  nextWeaponKey: 113
+  aimCamera: {fileID: 0}
+  aimOriginOffset: {x: 0, y: 0.4}
 --- !u!114 &5821815027129072320
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -251,7 +256,7 @@ MonoBehaviour:
   characterAnimation: {fileID: 1385917316777850345}
   gameManager: {fileID: 0}
   moveSpeed: 4.5
---- !u!114 &4220934927699708722
+--- !u!114 &1048372444109998199
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -260,11 +265,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 7792182117886944661}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e108a1c22010b041b21bfd9bc77c0ff, type: 3}
+  m_Script: {fileID: 11500000, guid: 5af422e66a50755499daa686e51d936a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  enable: 1
-  target: {fileID: 5821815027129072320}
-  damageKey: 104
-  lethalKey: 107
-  damageAmount: 10
+  startingWeapons:
+  - {fileID: 11400000, guid: 32be9a0c14865174d812d62ef80626ec, type: 2}
+  - {fileID: 11400000, guid: ea20263b9f7652a448c861aca11b5ccb, type: 2}
+  - {fileID: 11400000, guid: 054bf848a96055b40a615f659cc33bfe, type: 2}
+--- !u!114 &8948974735058822989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7792182117886944661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc0f7f961888514489399cc692d5b1cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventory: {fileID: 1048372444109998199}
+  input: {fileID: 6403181879282416414}
+  characterAnimation: {fileID: 1385917316777850345}
+  gameManager: {fileID: 0}
+  muzzleOffset: {x: 0, y: 0.45}

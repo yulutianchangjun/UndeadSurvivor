@@ -33,6 +33,12 @@ namespace UndeadSurvivor.Characters
         private void Awake()
         {
             _body = GetComponent<Rigidbody2D>();
+
+            // Prefab 不能持久引用场景对象：若 Inspector 未连接（从预制体实例化时必为空），回退到场景内的 GameManager
+            if (gameManager == null)
+            {
+                gameManager = GameManager.Instance;
+            }
         }
 
         private void OnEnable()

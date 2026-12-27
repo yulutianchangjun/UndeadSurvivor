@@ -102,6 +102,20 @@ namespace UndeadSurvivor.Characters
         }
 
         /// <summary>状态转移表。集中维护，新增状态只需改这里。</summary>
+        /// <summary>
+        /// 对象池复用/重新出生时把状态静默重置为 Idle。
+        /// 不广播 OnStateChanged（此时调用方通常正在批量重置表现），且仅在存活时生效。
+        /// </summary>
+        public void ResetToIdle()
+        {
+            if (health != null && health.IsDead)
+            {
+                return;
+            }
+
+            CurrentState = CharacterState.Idle;
+        }
+
         private static bool CanTransition(CharacterState from, CharacterState to)
         {
             switch (from)

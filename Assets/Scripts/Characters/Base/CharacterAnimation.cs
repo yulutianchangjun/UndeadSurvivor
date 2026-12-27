@@ -96,6 +96,26 @@ namespace UndeadSurvivor.Characters
             _flashRoutine = null;
         }
 
+        /// <summary>
+        /// 对象池复用/重新出生时把视觉状态恢复到初始：恢复颜色、朝向，重置 Animator 到默认状态。
+        /// </summary>
+        public void ResetVisual()
+        {
+            RestoreColor();
+
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.flipX = false;
+            }
+
+            if (animator != null)
+            {
+                animator.Rebind();
+                animator.SetBool(IsMoveHash, false);
+                animator.Update(0f);
+            }
+        }
+
         private void RestoreColor()
         {
             if (_flashRoutine != null)

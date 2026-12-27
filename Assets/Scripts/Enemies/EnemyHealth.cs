@@ -1,0 +1,82 @@
+using System;
+using UnityEngine;
+using UndeadSurvivor.Characters;
+using UndeadSurvivor.Core;
+
+namespace UndeadSurvivor.Enemies
+{
+    /// <summary>
+    /// 敌人的生命值语义层：包装共用组件 CharacterHealth。
+    /// 为什么需要这一层：
+    /// - CharacterHealth 是通用血量组件（不知道自己是玩家还是敌人）；
+    /// - 敌人死亡需要额外动作：关闭受击碰撞体（避免尸体继续挡子弹）并广播 GameEvents.EnemyDied（阶段四波次计数/掉落监听）；
+    /// - 对外提供 OnEnemyDied 局部事件，供同一敌人的其他组件（如 EnemyDropHandler）使用。
+    /// </summary>
+    [RequireComponent(typeof(CharacterHealth))]
+    [DisallowMultipleComponent]
+    public class EnemyHealth : MonoBehaviour
+    {
+        [SerializeField] private CharacterHealth health;
+        [SerializeField] private Collider2D bodyCollider;
+
+        /// <summary>共用的生命值组件。</summary>
+        public CharacterHealth Health
+        {
+            get
+            {
+                if (health == null)
+                {
+                    health = GetComponent<CharacterHealth>();
+                }
+
+                return health;
+            }
+        }
+
+        /// <summary>本敌人死亡事件（仅触发一次，参数为自身）。</summary>
+        public event Action<EnemyHealth> OnEnemyDied;
+
+        private void Awake()
+        {
+            if (health == null)
+            {
+                health = GetComponent<CharacterHealth>();
+            }
+
+            if (bodyCollider == null)
+            {
+                bodyCollider = GetComponent<Collider2D>();
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (health != null)
+            {
+                health.OnDied += HandleDied;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (health != null)
+            {
+                health.OnDied -= HandleDied;
+            }
+        }
+
+        private void HandleDied()
+        {
+            // 尸体不再参与子弹命中检测（角色状态/动画由 EnemyController 处理）
+            if (bodyCollider != null)
+            {
+                bodyCollider.enabled = false;
+            }
+
+            OnEnemyDied?.Invoke(this);
+
+            // 通知波次/掉落等外部系统（阶段四接入订阅者）
+            GameEvents.RaiseEnemyDied(gameObject);
+        }
+    }
+}

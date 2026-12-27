@@ -338,12 +338,7 @@ public static class Stage2Setup
         SetObjectReference(controller, "health", health);
         SetObjectReference(controller, "stateController", stateController);
         SetObjectReference(controller, "characterAnimation", animation);
-        SetObjectReference(controller, "gameManager", gameManager);
         SetFloat(controller, "moveSpeed", 4.5f);
-
-        // 阶段二临时受伤测试探针（阶段三接入敌人后移除）
-        var damageProbe = playerGo.AddComponent<DevDamageProbe>();
-        SetObjectReference(damageProbe, "target", health);
 
         PrefabUtility.SaveAsPrefabAssetAndConnect(playerGo, PlayerPrefabPath, InteractionMode.AutomatedAction);
         return playerGo;

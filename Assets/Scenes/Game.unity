@@ -365,6 +365,106 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1047506137
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1047506139}
+  - component: {fileID: 1047506138}
+  m_Layer: 0
+  m_Name: DevEnemySpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1047506138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1047506137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66a1a58ce10165b468e8b374146a588a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enemyDefinition: {fileID: 11400000, guid: ae53aaff41af9414282b7e1baa93da52, type: 2}
+  target: {fileID: 2956661225903536937}
+  spawnKey: 101
+  countPerPress: 2
+  spawnRadius: 4.5
+--- !u!4 &1047506139
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1047506137}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1325928094
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1325928096}
+  - component: {fileID: 1325928095}
+  m_Layer: 0
+  m_Name: PoolManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1325928095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1325928094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c512a9608eaf1aa4cbce2647b692dd4c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  entries:
+  - prefab: {fileID: 328279784856055746, guid: 5d8bd7ca41b5a654b93c1b510a7d1c9d, type: 3}
+    prewarmCount: 8
+    maxSize: 32
+  - prefab: {fileID: 9104255648363798759, guid: 72c435066e24a4d4e8aad03b0876fa74, type: 3}
+    prewarmCount: 32
+    maxSize: 128
+--- !u!4 &1325928096
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1325928094}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1450506664
 GameObject:
   m_ObjectHideFlags: 0
@@ -6334,6 +6434,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gameManager: {fileID: 1589022713}
   playerHealth: {fileID: 2956661225903536936}
+  weaponInventory: {fileID: 2956661225903536938}
 --- !u!4 &1589022715
 Transform:
   m_ObjectHideFlags: 0
@@ -6686,6 +6787,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2574320254558921815, guid: 992b26a899e91444fa9e742947a14cf6, type: 3}
   m_PrefabInstance: {fileID: 2956661225903536935}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2956661225903536938 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1048372444109998199, guid: 992b26a899e91444fa9e742947a14cf6, type: 3}
+  m_PrefabInstance: {fileID: 2956661225903536935}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af422e66a50755499daa686e51d936a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -6696,3 +6808,5 @@ SceneRoots:
   - {fileID: 1726206219}
   - {fileID: 1628427002}
   - {fileID: 2956661225903536935}
+  - {fileID: 1325928096}
+  - {fileID: 1047506139}

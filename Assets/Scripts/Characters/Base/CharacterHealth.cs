@@ -121,6 +121,17 @@ namespace UndeadSurvivor.Characters
             }
         }
 
+        /// <summary>
+        /// 满血复活并清除死亡标记。仅用于对象池复用（敌人重新出生）场景：
+        /// 不重置 MaxHealth，由调用方按配置先调用 SetMaxHealth。
+        /// </summary>
+        public void ResetHealth()
+        {
+            IsDead = false;
+            CurrentHealth = maxHealth;
+            OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
+        }
+
         /// <summary>直接触发死亡（例如脚本处决）。重复调用无效。</summary>
         public void Die()
         {
