@@ -1,4 +1,5 @@
 using UnityEngine;
+using UndeadSurvivor.Audio;
 
 namespace UndeadSurvivor.Combat
 {
@@ -61,6 +62,10 @@ namespace UndeadSurvivor.Combat
         [SerializeField] private GameObject projectilePrefab;
         [SerializeField, Min(0.01f)] private float projectileHitRadius = 0.12f;
 
+        [Header("Audio")]
+        [Tooltip("开火音效（由 GameSfxListener 读取并交给 AudioManager 播放；SfxId.None 表示静音）。")]
+        [SerializeField] private SfxId fireSfx = SfxId.PistolShot;
+
         /// <summary>唯一 ID（商店、存档、掉落引用用）。</summary>
         public string Id => id;
 
@@ -120,5 +125,8 @@ namespace UndeadSurvivor.Combat
 
         /// <summary>弹丸命中检测半径。</summary>
         public float ProjectileHitRadius => projectileHitRadius;
+
+        /// <summary>开火音效标识（数据驱动：新增枪械可在 Inspector 选择自己的开火音色）。</summary>
+        public SfxId FireSfx => fireSfx;
     }
 }

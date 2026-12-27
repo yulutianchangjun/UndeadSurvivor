@@ -32,3 +32,4 @@ MonoBehaviour:
   maxReserveAmmo: 180
   projectilePrefab: {fileID: 9104255648363798759, guid: 72c435066e24a4d4e8aad03b0876fa74, type: 3}
   projectileHitRadius: 0.12
+  fireSfx: 2

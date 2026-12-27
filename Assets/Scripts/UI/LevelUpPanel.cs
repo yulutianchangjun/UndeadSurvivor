@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UndeadSurvivor.Audio;
 using UndeadSurvivor.Upgrades;
 
 namespace UndeadSurvivor.UI
@@ -75,7 +76,11 @@ namespace UndeadSurvivor.UI
                     0f);
                 card.RectTransform.sizeDelta = new Vector2(cardWidth, 380f);
 
-                card.Bind(offer, upgradeManager.GetStacks(offer), () => upgradeManager.SelectUpgrade(index));
+                card.Bind(offer, upgradeManager.GetStacks(offer), () =>
+                {
+                    AudioManager.PlaySfx(SfxId.UiClick);
+                    upgradeManager.SelectUpgrade(index);
+                });
                 _cards.Add(card);
             }
         }

@@ -89,7 +89,7 @@
 | --- | --- | --- | --- |
 | `PlayerDied` | `PlayerController.HandleDied` | `GameManager` | `GameManager` 不应直接引用 `Player` |
 | `EnemyDied(GameObject)` | `EnemyHealth.HandleDied` | `WaveManager`、`DropManager` | 敌人死亡要通知互不认识的多个系统；Core 不引用 `Enemies` 命名空间，所以载荷是 `GameObject` |
-| `WaveStarted(int)` / `WaveCompleted(int)` | `WaveManager` | 预留（UI/音频） | 方便外部扩展而不改 `WaveManager` |
+| `WaveStarted(int)` / `WaveCompleted(int)` | `WaveManager` | `UIManager`（Toast）、`GameSfxListener`（音效） | 方便外部扩展而不改 `WaveManager` |
 | `TreasureRequested(Vector3)` | `WaveManager` | `TreasureManager` | 波次只管「满足条件了，位置在这」，宝箱怎么生成是 `TreasureManager` 的事 |
 
 局部事件是 Observer 模式的标准落点：Subject（发布者）持有 `event`，Observer（订阅者）在 `OnEnable` 挂上、`OnDisable` 摘掉，双方只需要知道事件类型。
@@ -653,9 +653,51 @@ yield return new WaitForSeconds(context.Definition.BurstInterval);  // 受 timeS
 
 代码架构合理，最后一步是把它变成一个**别人不装 Unity 也能运行的程序**。本项目的构建与发布方案见根目录 `BuildAndRelease.md`，与架构学习的关系：
 
-- **构建管线（Build Pipeline）**：`Assets/Editor/BuildScript.cs` 把「研发态工程」变成「发布态客户端」：应用推荐设置 → 校验场景顺序（`MainMenu` → `Game`）与配置（身份/图标/分辨率/后端）→ 清空输出目录 → `BuildPipeline.BuildPlayer` → 读取 `BuildReport` 判定成败 → Release 自动打 zip。入口分为 `BuildWindowsDevelopment`（含调试符号）与 `BuildWindowsRelease`（正式分发），`scripts/build-win64.ps1` 让 CI/命令行一条命令完成（等价于 Web 的 `npm run build`）。
+- **构建管线（Build Pipeline）**：`Assets/Editor/BuildScript.cs` 把「研发态工程」变成「发布态客户端」：应用推荐设置 → 校验场景顺序（`MainMenu` → `Game`）与配置（身份/图标/窗口模式/分辨率/后端）→ 清空输出目录 → `BuildPipeline.BuildPlayer` → 读取 `BuildReport` 判定成败 → Release 自动打 zip。入口分为 `BuildWindowsDevelopment`（含调试符号）与 `BuildWindowsRelease`（正式分发），`scripts/build-win64.ps1` 让 CI/命令行一条命令完成（等价于 Web 的 `npm run build`）。
 - **资源序列化（Asset Serialization）**：`Game.unity`、`Prefab`、`ScriptableObject` 都是 Unity 序列化资产，构建时被转换成 Player 可加载的数据；`.meta` 里的 GUID 决定引用关系（这就是为什么阶段七的「SO 必须一类一文件」会让资产在构建后为空）。`Assets/Editor/BuildScript.cs` 配置图标同样通过资产引用写入 `m_BuildTargetIcons`。
-- **平台兼容性（Platform Compatibility）**：同一份代码在 Windows 独立版用 Mono 后端、1920×1080 全屏；如果切 Android/WebGL，需要对应 Build Support 模块、输入方式（触屏/鼠标）与 UI 适配。当前只交付 Windows x86_64，其他平台仅作说明。
-- **发布验收**：构建不等于完成。`Assets/Scripts/Utilities/ReleaseSmokeRunner.cs` 让 Release `.exe` 在**没有 Unity 编辑器**的独立进程里自检 43 项（主菜单→场景→资源/SO→刷怪→暂停→升级→商店→宝箱→死亡），全部通过才退出码 0；这相当于在真实产物上跑一遍「可执行的交付规格」。它只由 `-smokeTest` 参数激活，不侵入正常玩法，是测试代码与发布流程结合的好例子。
+- **平台兼容性（Platform Compatibility）**：同一份代码在 Windows 独立版用 Mono 后端、默认 1600×900 可缩放窗口（带标题栏、可最大化 + `F11` 全屏 + `CanvasScaler` Expand 自适应）；如果切 Android/WebGL，需要对应 Build Support 模块、输入方式（触屏/鼠标）与 UI 适配。当前只交付 Windows x86_64，其他平台仅作说明。
+- **发布验收**：构建不等于完成。`Assets/Scripts/Utilities/ReleaseSmokeRunner.cs` 让 Release `.exe` 在**没有 Unity 编辑器**的独立进程里自检 52 项（主菜单→场景→资源/SO→音效库/播放→窗口与 Canvas 配置→刷怪→暂停→升级→商店→宝箱→死亡），全部通过才退出码 0；这相当于在真实产物上跑一遍「可执行的交付规格」。它只由 `-smokeTest` 参数激活，不侵入正常玩法，是测试代码与发布流程结合的好例子。
 
 > 建议动手顺序：先按 `BuildAndRelease.md` 跑一次 `scripts/build-win64.ps1 -Configuration Release`，再解压 `Build/Release/UndeadSurvivor_Win64_v1.0.zip` 到工程外双击运行，最后对照 8.2 的人工验收清单点一遍——你会直观看到「架构里的每个系统」在发布包里依然协作正常。
+
+
+---
+
+## 20. 表现层扩展（阶段九）：窗口自适应与事件驱动音效
+
+这两项都不修改玩法核心，只用到了前面反复强调的几个原则：**关注点分离、事件驱动、数据驱动、表现层只读**。
+
+### 20.1 窗口从「固定大小」到「自由缩放 + 自动适配」
+
+- **问题**：旧的 Player Settings 是 `FullScreenWindow` + `Resizable Window = false`，窗口模式无法拖动/最大化；同时 UI 用 `matchWidthOrHeight = 0.5`，在非 16:9 比例下某个方向虚拟画布会小于设计尺寸（超宽屏下贴底元素会被裁切）。
+- **做法**：
+  1. `BuildScript.ApplyRecommendedSettings()`：`fullScreenMode = Windowed`（默认 1600×900 普通窗口：带标题栏，可拖动边框缩放、点最大化/还原）、`resizableWindow = true`、`allowFullscreenSwitch = true`；实测 Unity 2022.3 Windows 下 `fullScreenMode = MaximizedWindow` 会被当作 `FullScreenWindow`（无边框全屏、无标题栏/最大化按钮），所以默认不用它；构建前校验写入 `ValidateConfiguration`。系统原生最大化/拖拽不需要写任何 Win32 代码。
+  2. `CanvasScaler`：`ScaleWithScreenSize`（参考 1920×1080）+ `ScreenMatchMode.Expand`。Expand 的公式是 `min(w/1920, h/1080)`，保证虚拟画布在宽高两方向都 ≥ 设计尺寸（16:9 时与 `match 0.5` 完全一致）；UI 元素只要用锚点贴边/居中，就能在任意窗口比例下不裁切。字号小的问题通过 `Stage7Setup` 直接调大设计字号解决。
+  3. `WindowModeController`：场景组件（挂 `GameManager` / `MainMenuController`），`Update` 读 `F11`；全屏↔窗口切换由 `Screen.SetResolution(..., FullScreenMode.Windowed / FullScreenWindow)` 完成，并记住上次窗口尺寸；启动兜底：若 Unity 记住的上次窗口是过小（<1280×720）或超出显示器的窗口模式窗口（例如命令行冒烟用 960×540 启动后写入注册表残留），`Start` 调 `RestoreComfortableWindow()` 恢复为 1600×900 窗口（按显示器 90% 收敛；实测 `Screen.SetResolution(..., MaximizedWindow)` 在窗口模式下不会真正最大化，所以不依赖它）；`F11` 切回窗口时尺寸同样限制在显示器 90% 内。编辑器内直接返回，避免干扰 Game 视图。
+- **为什么不用 `DontDestroyOnLoad` 的单例**：两个场景各自挂一个场景组件更简单、可测试、切场景自动清理，不需要跨场景生命周期管理；`AudioManager` 同理。
+
+### 20.2 音效为什么拆成四块
+
+```text
+玩法系统（只广播事件，不引用 Audio）
+   │  CharacterHealth.OnDamaged/OnDied、WeaponController.OnFired/OnReloadStarted/OnDryFire
+   │  PlayerPickupCollector.OnPickupCollected、ExperienceManager.OnLevelUp、ShopManager.OnPurchaseCompleted
+   │  WaveManager.OnWaveStarted/Completed、TreasureManager.OnRewardOffered、GameEvents.EnemyDied/TreasureRequested
+   ▼
+GameSfxListener（事件 → SfxId 映射，唯一知道「什么事件对应什么声音」的地方）
+   │  AudioManager.PlaySfx(id)
+   ▼
+AudioManager（场景播放服务：12 个轮换 AudioSource、音量、±4% 音高抖动、IsMuted）
+   │  library.TryGet(id, out clip, out volume)
+   ▼
+AudioLibrary（SO：SfxId → AudioClip + 条目音量，数据与代码分离）
+```
+
+- **为什么不让 `EnemyHealth` / `ShopManager` 直接 `AudioManager.PlaySfx`**：那样每个玩法类都要引用音频命名空间、改触发点要翻遍代码，也无法在没有音频的测试里静音。现在玩法只广播既有语义事件（其中 `OnFired` / `OnPickupCollected` / `OnEnemyDamaged` 是阶段九补的纯通知事件），音效映射集中在 `GameSfxListener` 一个类里。
+- **对象池 + 敌人受击音效**：`EnemyHealth` 属于敌人实例，逐实例事件没有场景级发布者。`GameSfxListener` 监听 `SpawnManager.OnEnemySpawned` 订阅受击（先 `-=` 再 `+=`，防止池化复用重复订阅），在 `GameEvents.EnemyDied` 与 `OnDisable` 时解除；受击音效加 0.035 秒节流，避免霰弹一枪多弹丸叠加刺耳。
+- **暂停时还能听到 UI 点击音**：`AudioSource` 播放不受 `Time.timeScale` 影响，因此 `Paused` / `LevelUp` / `Shopping` / `Treasure`（`timeScale = 0`）下 `UiClick` 与 `LevelUp` 提示音仍正常播放；这是合理利用了引擎机制，而不是绕过暂停设计。
+- **数据驱动**：新增一把枪只需在 `WeaponDefinition` 选 `fireSfx`（枚举）；新增一种音效只需 ① 放入一个 WAV 或任意 `AudioClip` ② 加一个 `SfxId` ③ 在 `AudioLibrary` 加一条 ④ 在 `GameSfxListener` 的事件处理器里 `PlaySfx(newId)`；`AudioManager` 与玩法代码都不用改。
+- **素材是可替换占位**：`scripts/generate_sfx.py` 只使用 Python 标准库，按「振荡器 + 噪声 + 包络」合成 20 个复古音效；`AudioLibrary` 用 GUID 引用 WAV，因此用同名 WAV 覆盖（保留 `.meta`）即可升级音色而无需改任何接线。
+- **可测试性**：`AudioManager` 暴露 `PlayedCount / LastPlayedSfx`，`Play(SfxId)` 返回 bool；测试在真实场景中走真实玩法路径（受伤、`TryFire`、`TryReload`、`TryPurchase`、升级、真实生成的敌人受击/死亡），断言最后播放的 `SfxId`，而不是去检查扬声器输出。无声卡/无头环境也不报错。
+
+**自检题**：为什么 `PurchaseResult` 这类需要返回值的操作用方法而不是事件，而音效适合用事件？如果给 `AudioManager` 增加「音量设置」并持久化，应该把它放在哪一层、由谁保存？

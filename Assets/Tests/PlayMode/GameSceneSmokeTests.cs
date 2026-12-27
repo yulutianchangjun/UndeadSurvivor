@@ -124,6 +124,18 @@ namespace UndeadSurvivor.Tests.PlayMode
             Assert.IsNotNull(GameObject.Find("TreasureManager"), "场景应包含 TreasureManager");
             Assert.IsNull(GameObject.Find("DebugHud"), "旧调试 HUD 对象不应存在");
 
+            // 阶段九：窗口自适应与音效系统
+            var gameScaler = GameObject.Find("GameCanvas").GetComponent<UnityEngine.UI.CanvasScaler>();
+            Assert.IsNotNull(gameScaler);
+            Assert.AreEqual(UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize, gameScaler.uiScaleMode);
+            Assert.AreEqual(UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand, gameScaler.screenMatchMode, "Canvas 应使用 Expand 模式自适应窗口比例");
+            var audioManager = GameObject.Find("AudioManager").GetComponent<UndeadSurvivor.Audio.AudioManager>();
+            Assert.IsNotNull(audioManager, "场景应包含 AudioManager");
+            Assert.AreSame(audioManager, UndeadSurvivor.Audio.AudioManager.Instance);
+            Assert.IsNotNull(audioManager.Library, "AudioManager 应引用 AudioLibrary");
+            Assert.IsNotNull(GameObject.Find("GameSfxListener").GetComponent<UndeadSurvivor.Audio.GameSfxListener>(), "场景应包含 GameSfxListener");
+            Assert.IsNotNull(GameObject.Find("GameManager").GetComponent<UndeadSurvivor.Utilities.WindowModeController>(), "GameManager 应挂有 WindowModeController");
+
             // 阶段二修复：预制体无法保存场景引用，PlayerController 应在运行时回退拿到 GameManager
             var playerController = player.GetComponent<PlayerController>();
             var gameManagerField = typeof(PlayerController).GetField("gameManager", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);

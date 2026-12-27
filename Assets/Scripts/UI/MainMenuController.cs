@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UndeadSurvivor.Audio;
 using UndeadSurvivor.Core;
 
 namespace UndeadSurvivor.UI
@@ -46,11 +47,13 @@ namespace UndeadSurvivor.UI
 
         private void HandleStartClicked()
         {
+            AudioManager.PlaySfx(SfxId.UiClick);
             SceneManager.LoadScene(SceneNames.Game);
         }
 
         private void HandleQuitClicked()
         {
+            AudioManager.PlaySfx(SfxId.UiClick);
             Application.Quit();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;

@@ -5,6 +5,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UndeadSurvivor.Audio;
 using UndeadSurvivor.Characters;
 using UndeadSurvivor.Combat;
 using UndeadSurvivor.Core;
@@ -24,10 +25,11 @@ namespace UndeadSurvivor.Utilities
     /// Release 独立冒烟自检：仅当命令行带 -smokeTest 时由 RuntimeInitializeOnLoadMethod 创建，正常游玩零影响。
     /// 用途：在没有 Unity 编辑器的环境中运行构建产物（.exe），自动验证发布包是否可用：
     /// 主菜单启动、切换到 Game 场景、玩家/敌人资源与 Animator、SO 数据（武器/商店/敌人定义）、对象池与首波刷怪、
-    /// 暂停/恢复、升级三选一、商店购买、宝箱免费领取与奖励面板、玩家死亡进入 GameOver。
+    /// 暂停/恢复、升级三选一、商店购买、宝箱免费领取与奖励面板、玩家死亡进入 GameOver、
+    /// 音效系统（AudioLibrary 20 条映射、AudioManager 播放、GameSfxListener 事件驱动）与窗口/Canvas 自适应配置。
     /// 结果逐条写入 -smokeReport 指定的文件；全部通过退出码 0，否则 1（同时输出日志便于排查）。
     /// 用法：UndeadSurvivor.exe -smokeTest -smokeReport "Build/Release/smoke_report.txt" -logFile "Build/Release/player.log"
-    /// 说明：本工程未实现音频与存档，因此对应验证项不在自检范围内（报告头部会注明）。
+    /// 说明：本工程未实现存档，因此存档验证项不在自检范围内（报告头部会注明）。
     /// </summary>
     [DisallowMultipleComponent]
     public class ReleaseSmokeRunner : MonoBehaviour
@@ -89,7 +91,7 @@ namespace UndeadSurvivor.Utilities
         private IEnumerator RunChecks()
         {
             _lines.Add($"ReleaseSmoke  release={Application.version}  unity={Application.unityVersion}  os={SystemInfo.operatingSystem}");
-            _lines.Add("说明：本工程未实现音频/存档，相关验证项为 N/A；其余流程逐项自动校验。");
+            _lines.Add("说明：本工程未实现存档，存档验证项为 N/A；音频、窗口自适应与其余流程逐项自动校验。");
 
             Check(!Application.isEditor, "运行环境为独立构建（非 Unity 编辑器）");
 
@@ -104,6 +106,10 @@ namespace UndeadSurvivor.Utilities
             Button startButton = FindComponent<Button>("StartButton");
             Button quitButton = FindComponent<Button>("QuitButton");
             Check(startButton != null && quitButton != null, "主菜单开始/退出按钮存在");
+            AudioManager menuAudio = FindComponent<AudioManager>("AudioManager");
+            Check(menuAudio != null && menuAudio.Library != null, "主菜单 AudioManager / AudioLibrary 就绪");
+            Check(FindObjectOfType<WindowModeController>() != null, "主菜单 WindowModeController 就绪（F11 全屏切换）");
+            Check(HasExpandCanvasScaler(), "主菜单 Canvas 自适应缩放（ScaleWithScreenSize + Expand 1920×1080）");
 
             // ---- 2. 加载 Game 场景 ----
             AsyncOperation load = SceneManager.LoadSceneAsync(SceneNames.Game, LoadSceneMode.Single);
@@ -126,6 +132,30 @@ namespace UndeadSurvivor.Utilities
             }
 
             Check(PoolManager.Instance != null && TreasureManager.Instance != null, "PoolManager / TreasureManager 场景实例就绪");
+
+            // ---- 3.5 音效与窗口自适应 ----
+            AudioManager audio = AudioManager.Instance;
+            int gameAudioChecksBefore = audio != null ? audio.PlayedCount : 0;
+            Check(audio != null && audio.Library != null && audio.Library.Entries.Count == 20, "AudioManager 与 AudioLibrary（20 条音效映射）就绪");
+            Check(FindObjectOfType<GameSfxListener>() != null, "GameSfxListener 已挂载（玩法事件→音效）");
+            Check(FindObjectOfType<WindowModeController>() != null, "Game 场景 WindowModeController 就绪");
+            Check(HasExpandCanvasScaler(), "Game Canvas 自适应缩放（ScaleWithScreenSize + Expand 1920×1080）");
+            int mappedSfx = 0;
+            if (audio != null && audio.Library != null)
+            {
+                foreach (SfxId id in Enum.GetValues(typeof(SfxId)))
+                {
+                    if (id != SfxId.None && audio.Library.TryGet(id, out AudioClip clip, out _) && clip != null)
+                    {
+                        mappedSfx++;
+                    }
+                }
+            }
+
+            bool playOk = audio != null && audio.Play(SfxId.UiClick);
+            Check(
+                mappedSfx == 20 && playOk && audio != null && audio.PlayedCount == gameAudioChecksBefore + 1 && audio.LastPlayedSfx == SfxId.UiClick,
+                "20 种音效片段全部可解析并成功播放（AudioClip 未在构建中丢失）");
 
             // ---- 3. 玩家组件、资源与 SO 数据 ----
             GameObject player = GameObject.Find("Player");
@@ -177,6 +207,7 @@ namespace UndeadSurvivor.Utilities
 
             Check(spawnedEnemies.Count > 0, "首波敌人生成（波次系统 + 对象池 + 刷怪）");
             Check(wave != null && wave.CurrentWave == 1, "波次推进到第 1 波");
+            Check(audio != null && audio.PlayedCount > gameAudioChecksBefore + 1, "玩法事件已驱动音效播放（首波 WaveStart 等）");
             if (spawnedEnemies.Count > 0)
             {
                 EnemyController enemy = spawnedEnemies[0];
@@ -292,6 +323,17 @@ namespace UndeadSurvivor.Utilities
         {
             GameObject go = GameObject.Find(objectName);
             return go != null ? go.GetComponent<T>() : null;
+        }
+
+        /// <summary>当前场景画布应使用 ScaleWithScreenSize(1920×1080) + Expand（任意窗口比例下内容不被裁切）。</summary>
+        private static bool HasExpandCanvasScaler()
+        {
+            CanvasScaler scaler = FindObjectOfType<CanvasScaler>();
+            return scaler != null
+                && scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize
+                && scaler.screenMatchMode == CanvasScaler.ScreenMatchMode.Expand
+                && Mathf.Approximately(scaler.referenceResolution.x, 1920f)
+                && Mathf.Approximately(scaler.referenceResolution.y, 1080f);
         }
 
         private void Finish(int exitCode)

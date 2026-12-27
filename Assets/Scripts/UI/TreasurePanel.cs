@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UndeadSurvivor.Audio;
 using UndeadSurvivor.Shop;
 using UndeadSurvivor.Treasure;
 
@@ -67,6 +68,7 @@ namespace UndeadSurvivor.UI
             {
                 // 结果提示由 UIManager 统一订阅 ShopManager.OnPurchaseCompleted 展示
                 // （ClaimPendingReward → ClaimFree 会广播该事件），面板不重复提示
+                AudioManager.PlaySfx(SfxId.UiClick);
                 treasureManager.ClaimPendingReward();
             }
         }

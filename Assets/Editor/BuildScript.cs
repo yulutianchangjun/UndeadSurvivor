@@ -14,7 +14,7 @@ using UnityEngine;
 /// 菜单入口（Tools/Build/...）：
 /// - Windows x64 - Release（正式版：Build/Release/Windows + zip）
 /// - Windows x64 - Development（开发版：Build/Development/Windows）
-/// - 应用推荐构建设置（应用名/公司名/版本/图标/分辨率/全屏/后端/剥离级别）
+/// - 应用推荐构建设置（应用名/公司名/版本/图标/窗口模式(Windowed 可缩放)/分辨率/后端/剥离级别）
 /// - 打开产物目录
 ///
 /// 命令行入口（Unity 路径按本机调整）：
@@ -40,8 +40,12 @@ public static class BuildScript
     private const string AppIconAssetPath = "Assets/Art/UI/AppIcon.png";
     private const string MainMenuScenePath = "Assets/Scenes/MainMenu.unity";
     private const string GameScenePath = "Assets/Scenes/Game.unity";
-    private const int DefaultScreenWidth = 1920;
-    private const int DefaultScreenHeight = 1080;
+    // 窗口模式默认尺寸（16:9，与 UI 设计分辨率同比例）：启动为带标题栏的普通可缩放窗口（1600×900），
+    // 可拖动边框自由缩放、点击最大化/还原；F11 或 Alt+Enter 可切无边框全屏。
+    // 注：实测 Unity 2022.3 在 Windows 下把 FullScreenMode.MaximizedWindow 当作 FullScreenWindow（无边框全屏）处理，
+    // 没有标题栏与最大化按钮，因此默认模式使用 Windowed + Resizable Window。
+    private const int DefaultScreenWidth = 1600;
+    private const int DefaultScreenHeight = 900;
 
     private enum BuildConfiguration
     {
@@ -53,7 +57,7 @@ public static class BuildScript
     // 菜单与公开构建入口
     // ------------------------------------------------------------------
 
-    /// <summary>菜单：把项目对齐到推荐的发布设置（名称、图标、分辨率、全屏、后端、剥离级别）。</summary>
+    /// <summary>菜单：把项目对齐到推荐的发布设置（名称、图标、窗口模式/可缩放、分辨率、后端、剥离级别）。</summary>
     [MenuItem("Tools/Build/应用推荐构建设置（名称/图标/分辨率/后端）", false, 1)]
     public static void ApplyRecommendedSettings()
     {
@@ -94,11 +98,27 @@ public static class BuildScript
             Debug.Log($"[BuildScript] 设置默认高度 = {DefaultScreenHeight}");
         }
 
-        if (PlayerSettings.fullScreenMode != FullScreenMode.FullScreenWindow)
+        // 默认「可缩放窗口」（1600×900，带标题栏，可拖动边框缩放/点击最大化/还原，F11 切无边框全屏）；
+        // 不再用不可缩放的固定全屏窗口，UI 由 CanvasScaler(Expand) 自动跟随窗口尺寸变化。
+        if (PlayerSettings.fullScreenMode != FullScreenMode.Windowed)
         {
-            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             changed = true;
-            Debug.Log("[BuildScript] 设置全屏模式 = FullScreenWindow");
+            Debug.Log("[BuildScript] 设置默认窗口模式 = Windowed（1600×900 可缩放窗口，F11 切全屏）");
+        }
+
+        if (!PlayerSettings.resizableWindow)
+        {
+            PlayerSettings.resizableWindow = true;
+            changed = true;
+            Debug.Log("[BuildScript] 开启 Resizable Window（允许拖动缩放与最大化）");
+        }
+
+        if (!PlayerSettings.allowFullscreenSwitch)
+        {
+            PlayerSettings.allowFullscreenSwitch = true;
+            changed = true;
+            Debug.Log("[BuildScript] 开启 Allow Fullscreen Switch（Alt+Enter 切换）");
         }
 
         if (!PlayerSettings.runInBackground)
@@ -300,15 +320,25 @@ public static class BuildScript
             errors.Add("Version（bundleVersion）为空");
         }
 
-        // 3. 分辨率与全屏
+        // 3. 窗口模式与分辨率：默认最大化窗口 + 可缩放 + 允许全屏切换
         if (PlayerSettings.defaultScreenWidth < 640 || PlayerSettings.defaultScreenHeight < 480)
         {
             errors.Add($"默认分辨率过小：{PlayerSettings.defaultScreenWidth}×{PlayerSettings.defaultScreenHeight}");
         }
 
-        if (PlayerSettings.fullScreenMode != FullScreenMode.FullScreenWindow)
+        if (PlayerSettings.fullScreenMode != FullScreenMode.Windowed)
         {
-            errors.Add($"全屏模式应为 FullScreenWindow，当前为 {PlayerSettings.fullScreenMode}");
+            errors.Add($"默认窗口模式应为 Windowed（1600×900 可缩放窗口，带标题栏可最大化；F11/Alt+Enter 切全屏），当前为 {PlayerSettings.fullScreenMode}");
+        }
+
+        if (!PlayerSettings.resizableWindow)
+        {
+            errors.Add("Resizable Window 未开启（窗口无法拖动缩放/最大化）");
+        }
+
+        if (!PlayerSettings.allowFullscreenSwitch)
+        {
+            errors.Add("Allow Fullscreen Switch 未开启（Alt+Enter 无法切换全屏）");
         }
 
         // 4. 图标
@@ -340,7 +370,7 @@ public static class BuildScript
             $"配置={configuration}, 目标=StandaloneWindows64, 后端={PlayerSettings.GetScriptingBackend(NamedBuildTarget.Standalone)}, " +
             $"剥离={PlayerSettings.GetManagedStrippingLevel(NamedBuildTarget.Standalone)}, " +
             $"应用={PlayerSettings.companyName}/{PlayerSettings.productName} v{PlayerSettings.bundleVersion}, " +
-            $"默认分辨率={PlayerSettings.defaultScreenWidth}×{PlayerSettings.defaultScreenHeight} ({PlayerSettings.fullScreenMode}), " +
+            $"默认窗口={PlayerSettings.defaultScreenWidth}×{PlayerSettings.defaultScreenHeight} ({PlayerSettings.fullScreenMode}, resizable={PlayerSettings.resizableWindow}), " +
             $"Development={configuration == BuildConfiguration.Development}");
         Debug.Log($"[BuildScript] 场景顺序（{scenes.Length}）：{string.Join(" → ", scenes)}");
         Debug.Log($"[BuildScript] 输出路径：{executablePath}");

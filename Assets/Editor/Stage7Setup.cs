@@ -113,7 +113,9 @@ public static class Stage7Setup
         var scaler = canvasGo.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
+        // Expand：按宽/高中更紧的一边缩放，保证任意窗口比例（最大化、超宽屏、拖拽改变大小）下
+        // 虚拟画布在宽高两个方向都不小于 1920×1080，靠边/居中的面板都不会被裁切。
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         RectTransform canvasRect = (RectTransform)canvasGo.transform;
 
@@ -128,7 +130,7 @@ public static class Stage7Setup
         GameObject gameOverRoot = BuildGameOverPanel(canvasRect, gameManager, waveManager);
 
         // --- Toast（最后加入，绘制在面板之上） ---
-        Text toastText = CreateText(canvasRect, "ToastText", string.Empty, 27, TextAnchor.MiddleCenter,
+        Text toastText = CreateText(canvasRect, "ToastText", string.Empty, 29, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(1500f, 46f), TextMain, bold: true);
         var outline = toastText.gameObject.AddComponent<Outline>();
         outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
@@ -141,7 +143,6 @@ public static class Stage7Setup
         serialized.FindProperty("gameManager").objectReferenceValue = gameManager;
         serialized.FindProperty("hud").objectReferenceValue = hud;
         serialized.FindProperty("shopManager").objectReferenceValue = shopManager;
-        serialized.FindProperty("treasureManager").objectReferenceValue = treasureManager;
         serialized.FindProperty("waveManager").objectReferenceValue = waveManager;
         serialized.FindProperty("levelUpPanel").objectReferenceValue = levelUpRoot;
         serialized.FindProperty("shopPanel").objectReferenceValue = shopRoot;
@@ -174,41 +175,41 @@ public static class Stage7Setup
         RectTransform hpBg = CreateRect(statusPanel, "HpBar", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -14f), new Vector2(404f, 32f));
         AddImage(hpBg, new Color(0.16f, 0.07f, 0.07f, 0.95f), raycastTarget: false);
         RectTransform hpFill = CreateFill(hpBg, "Fill", new Color(0.78f, 0.25f, 0.25f, 1f));
-        Text hpText = CreateText(hpBg, "HpText", "生命 100/100", 20, TextAnchor.MiddleCenter,
+        Text hpText = CreateText(hpBg, "HpText", "生命 100/100", 22, TextAnchor.MiddleCenter,
             Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, TextMain, bold: true);
         var hpBar = hpBg.gameObject.AddComponent<UIFillBar>();
         SetObjectReference(hpBar, "fill", hpFill);
 
         // 经验条
-        RectTransform expBg = CreateRect(statusPanel, "ExpBar", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -54f), new Vector2(404f, 24f));
+        RectTransform expBg = CreateRect(statusPanel, "ExpBar", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -54f), new Vector2(404f, 28f));
         AddImage(expBg, new Color(0.14f, 0.11f, 0.05f, 0.95f), raycastTarget: false);
         RectTransform expFill = CreateFill(expBg, "Fill", new Color(0.95f, 0.78f, 0.25f, 1f));
-        Text expText = CreateText(expBg, "ExpText", "Lv 1   经验 0/20", 16, TextAnchor.MiddleCenter,
+        Text expText = CreateText(expBg, "ExpText", "Lv 1   经验 0/20", 20, TextAnchor.MiddleCenter,
             Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, TextMain, bold: true);
         var expBar = expBg.gameObject.AddComponent<UIFillBar>();
         SetObjectReference(expBar, "fill", expFill);
 
         // 金币
-        Text coinsText = CreateText(statusPanel, "CoinsText", "金币: 0", 27, TextAnchor.MiddleLeft,
+        Text coinsText = CreateText(statusPanel, "CoinsText", "金币: 0", 29, TextAnchor.MiddleLeft,
             new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -88f), new Vector2(400f, 38f), TextGold, bold: true);
 
         // 顶部居中：波次信息
-        Text waveText = CreateText(hudRoot, "WaveText", "准备迎战…", 30, TextAnchor.MiddleCenter,
+        Text waveText = CreateText(hudRoot, "WaveText", "准备迎战…", 32, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(1000f, 44f), TextMain, bold: true);
 
         // 休整期商店按钮（仅 Resting 显示）
-        shopButton = CreateButton(hudRoot, "ShopButton", "打开商店 [B]", 24,
+        shopButton = CreateButton(hudRoot, "ShopButton", "打开商店 [B]", 26,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(300f, 54f),
             ButtonBackground, out _);
         shopButton.gameObject.SetActive(false);
 
         // 右上：武器与弹药
-        Text weaponText = CreateText(hudRoot, "WeaponText", "未装备武器", 26, TextAnchor.MiddleRight,
+        Text weaponText = CreateText(hudRoot, "WeaponText", "未装备武器", 28, TextAnchor.MiddleRight,
             new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-30f, -24f), new Vector2(620f, 110f), TextMain, bold: true);
 
         // 左下：操作提示
-        CreateText(hudRoot, "HintText", "WASD 移动 · 鼠标瞄准 / 左键射击 · R 换弹 · Q / 1-3 切枪 · B 商店（休整） · Esc 暂停", 18, TextAnchor.MiddleLeft,
-            new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(30f, 20f), new Vector2(1500f, 30f), new Color(1f, 1f, 1f, 0.55f));
+        CreateText(hudRoot, "HintText", "WASD 移动 · 鼠标瞄准 / 左键射击 · R 换弹 · Q / 1-3 切枪 · B 商店（休整） · F11 全屏 · Esc 暂停", 21, TextAnchor.MiddleLeft,
+            new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(30f, 18f), new Vector2(1700f, 34f), new Color(1f, 1f, 1f, 0.62f));
 
         var serialized = new SerializedObject(hud);
         serialized.FindProperty("health").objectReferenceValue = player.GetComponent<CharacterHealth>();
@@ -240,9 +241,9 @@ public static class Stage7Setup
         var panel = root.gameObject.AddComponent<LevelUpPanel>();
 
         RectTransform card = CreateCard(root, "Card", new Vector2(1180f, 560f), PanelBackground);
-        CreateText(card, "Title", "升级！选择一个增幅", 42, TextAnchor.MiddleCenter,
+        CreateText(card, "Title", "升级！选择一个增幅", 44, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1000f, 58f), TextMain, bold: true);
-        CreateText(card, "Subtitle", "选择一项增幅立即生效，随后恢复游戏", 22, TextAnchor.MiddleCenter,
+        CreateText(card, "Subtitle", "选择一项增幅立即生效，随后恢复游戏", 24, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -94f), new Vector2(1000f, 34f), TextDim);
 
         RectTransform container = CreateRect(card, "CardContainer", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -46f), new Vector2(1120f, 400f));
@@ -268,13 +269,13 @@ public static class Stage7Setup
         rootObject = root.gameObject;
 
         RectTransform card = CreateCard(root, "Card", new Vector2(1080f, 730f), PanelBackground);
-        CreateText(card, "Title", "商店", 40, TextAnchor.MiddleLeft,
+        CreateText(card, "Title", "商店", 42, TextAnchor.MiddleLeft,
             new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(34f, -26f), new Vector2(300f, 54f), TextMain, bold: true);
-        Text coinsText = CreateText(card, "CoinsText", "金币: 0", 27, TextAnchor.MiddleRight,
+        Text coinsText = CreateText(card, "CoinsText", "金币: 0", 29, TextAnchor.MiddleRight,
             new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-226f, -34f), new Vector2(320f, 42f), TextGold, bold: true);
-        Button closeButton = CreateButton(card, "CloseButton", "关闭 [B]", 22,
+        Button closeButton = CreateButton(card, "CloseButton", "关闭 [B]", 24,
             new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-24f, -22f), new Vector2(184f, 52f), ButtonBackground, out _);
-        CreateText(card, "Info", "结算顺序：条件检查 → 扣除金币 → 应用商品效果；失败不扣款。", 19, TextAnchor.MiddleLeft,
+        CreateText(card, "Info", "结算顺序：条件检查 → 扣除金币 → 应用商品效果；失败不扣款。", 21, TextAnchor.MiddleLeft,
             new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(34f, -84f), new Vector2(900f, 30f), TextDim);
 
         RectTransform rowContainer = CreateRect(card, "RowContainer", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -44f), new Vector2(1012f, 500f));
@@ -302,13 +303,13 @@ public static class Stage7Setup
         var panel = root.gameObject.AddComponent<TreasurePanel>();
 
         RectTransform card = CreateCard(root, "Card", new Vector2(800f, 480f), PanelBackground);
-        Text title = CreateText(card, "Title", "宝箱奖励！", 40, TextAnchor.MiddleCenter,
+        Text title = CreateText(card, "Title", "宝箱奖励！", 42, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(720f, 56f), TextGold, bold: true);
-        Text description = CreateText(card, "DescriptionText", string.Empty, 25, TextAnchor.MiddleCenter,
+        Text description = CreateText(card, "DescriptionText", string.Empty, 27, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(720f, 250f), TextMain);
-        Text hint = CreateText(card, "HintText", string.Empty, 19, TextAnchor.MiddleCenter,
+        Text hint = CreateText(card, "HintText", string.Empty, 21, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 108f), new Vector2(720f, 50f), TextDim);
-        Button claimButton = CreateButton(card, "ClaimButton", "领取奖励", 28,
+        Button claimButton = CreateButton(card, "ClaimButton", "领取奖励", 30,
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 32f), new Vector2(300f, 62f), ButtonBackground, out _);
 
         var serialized = new SerializedObject(panel);
@@ -333,14 +334,14 @@ public static class Stage7Setup
         var panel = root.gameObject.AddComponent<PausePanel>();
 
         RectTransform card = CreateCard(root, "Card", new Vector2(560f, 400f), PanelBackground);
-        CreateText(card, "Title", "已暂停", 46, TextAnchor.MiddleCenter,
+        CreateText(card, "Title", "已暂停", 48, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(500f, 62f), TextMain, bold: true);
-        CreateText(card, "Hint", "按 Esc 或点击下方按钮继续游戏", 21, TextAnchor.MiddleCenter,
+        CreateText(card, "Hint", "按 Esc 或点击下方按钮继续游戏 · F11 切换全屏", 23, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -108f), new Vector2(500f, 32f), TextDim);
 
-        Button resumeButton = CreateButton(card, "ResumeButton", "继续游戏", 28,
+        Button resumeButton = CreateButton(card, "ResumeButton", "继续游戏", 30,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(360f, 62f), ButtonBackground, out _);
-        Button mainMenuButton = CreateButton(card, "MainMenuButton", "返回主菜单", 28,
+        Button mainMenuButton = CreateButton(card, "MainMenuButton", "返回主菜单", 30,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -78f), new Vector2(360f, 62f), ButtonDangerBackground, out _);
 
         var serialized = new SerializedObject(panel);
@@ -365,11 +366,11 @@ public static class Stage7Setup
         RectTransform card = CreateCard(root, "Card", new Vector2(680f, 440f), PanelBackground);
         CreateText(card, "Title", "游戏结束", 52, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(600f, 68f), new Color(1f, 0.75f, 0.7f, 1f), bold: true);
-        Text summary = CreateText(card, "SummaryText", "你坚持到了第 1 波", 30, TextAnchor.MiddleCenter,
+        Text summary = CreateText(card, "SummaryText", "你坚持到了第 1 波", 32, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 34f), new Vector2(600f, 44f), TextMain, bold: true);
-        Button restartButton = CreateButton(card, "RestartButton", "重新开始", 28,
+        Button restartButton = CreateButton(card, "RestartButton", "重新开始", 30,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -44f), new Vector2(360f, 60f), ButtonBackground, out _);
-        Button mainMenuButton = CreateButton(card, "MainMenuButton", "返回主菜单", 28,
+        Button mainMenuButton = CreateButton(card, "MainMenuButton", "返回主菜单", 30,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), new Vector2(360f, 60f), ButtonDangerBackground, out _);
 
         var serialized = new SerializedObject(panel);
@@ -410,13 +411,13 @@ public static class Stage7Setup
         colors.pressedColor = new Color(0.8f, 0.8f, 0.8f, 1f);
         button.colors = colors;
 
-        Text nameText = CreateText(rt, "NameText", "增幅名称", 29, TextAnchor.MiddleCenter,
+        Text nameText = CreateText(rt, "NameText", "增幅名称", 31, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(310f, 54f), TextMain, bold: true);
-        Text descriptionText = CreateText(rt, "DescriptionText", "增幅描述", 22, TextAnchor.MiddleCenter,
+        Text descriptionText = CreateText(rt, "DescriptionText", "增幅描述", 24, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -6f), new Vector2(300f, 190f), TextDim);
-        Text stackText = CreateText(rt, "StackText", "已叠加 0/5 层", 20, TextAnchor.MiddleCenter,
+        Text stackText = CreateText(rt, "StackText", "已叠加 0/5 层", 22, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 24f), new Vector2(300f, 36f), TextGold);
-        CreateText(rt, "HintText", "点击选择", 18, TextAnchor.MiddleCenter,
+        CreateText(rt, "HintText", "点击选择", 20, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 62f), new Vector2(300f, 28f), new Color(1f, 1f, 1f, 0.55f));
 
         var view = root.AddComponent<UpgradeCardView>();
@@ -448,9 +449,9 @@ public static class Stage7Setup
         image.color = RowBackground;
         image.raycastTarget = false;
 
-        Text infoText = CreateText(rt, "InfoText", "商品信息", 22, TextAnchor.MiddleLeft,
+        Text infoText = CreateText(rt, "InfoText", "商品信息", 23, TextAnchor.MiddleLeft,
             Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(-95f, 0f), new Vector2(-230f, -8f), TextMain);
-        Button buyButton = CreateButton(rt, "BuyButton", "购买", 22,
+        Button buyButton = CreateButton(rt, "BuyButton", "购买", 24,
             new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(170f, 54f), ButtonBackground, out Text buttonText);
 
         var view = root.AddComponent<ShopItemRowView>();

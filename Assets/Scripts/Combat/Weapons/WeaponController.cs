@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UndeadSurvivor.Characters;
 using UndeadSurvivor.Core;
@@ -23,6 +24,15 @@ namespace UndeadSurvivor.Combat
 
         [Header("Muzzle")]
         [SerializeField] private Vector2 muzzleOffset = new Vector2(0f, 0.45f);
+
+        /// <summary>成功开火后触发（每次扣动扳机一次，点射后续弹丸不重复触发）；参数为该武器配置。发布者：本组件；订阅者：音效等表现层。</summary>
+        public event Action<WeaponDefinition> OnFired;
+
+        /// <summary>成功开始换弹后触发。</summary>
+        public event Action OnReloadStarted;
+
+        /// <summary>空仓扣扳机且无法换弹（备用弹药为 0）时触发，用于空仓咔哒声。</summary>
+        public event Action OnDryFire;
 
         private void Awake()
         {
@@ -131,10 +141,13 @@ namespace UndeadSurvivor.Combat
 
             if (!weapon.CanFire)
             {
-                // 空仓扣扳机：自动换弹（换弹失败则什么都不做）
+                // 空仓扣扳机：优先自动换弹；若备用弹药也为 0（换弹失败）则触发空仓反馈
                 if (weapon.AmmoInMagazine <= 0 && !weapon.IsReloading)
                 {
-                    TryReload();
+                    if (!TryReload())
+                    {
+                        OnDryFire?.Invoke();
+                    }
                 }
 
                 return false;
@@ -157,7 +170,7 @@ namespace UndeadSurvivor.Combat
             if (stats != null)
             {
                 float critChance = stats.Get(StatType.CritChance);
-                if (critChance > 0f && Random.value < critChance)
+                if (critChance > 0f && UnityEngine.Random.value < critChance)
                 {
                     isCritical = true;
                     damage *= stats.Get(StatType.CritDamage);
@@ -174,6 +187,7 @@ namespace UndeadSurvivor.Combat
                 isCritical);
 
             FireStrategyFactory.Get(definition.FirePattern).Fire(context);
+            OnFired?.Invoke(definition);
 
             // 实际射击间隔 = 配置间隔 ÷ 射速倍率（保底 0.05 秒防止除零）
             float fireRate = stats != null ? stats.Get(StatType.FireRate) : 1f;
@@ -207,6 +221,7 @@ namespace UndeadSurvivor.Combat
                 return false;
             }
 
+            OnReloadStarted?.Invoke();
             inventory.NotifyAmmoChanged();
             return true;
         }

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UndeadSurvivor.Audio;
 using UndeadSurvivor.Core;
 using UndeadSurvivor.Waves;
 
@@ -51,6 +52,7 @@ namespace UndeadSurvivor.UI
         {
             if (gameManager != null)
             {
+                AudioManager.PlaySfx(SfxId.UiClick);
                 gameManager.RestartGame();
             }
         }
@@ -59,6 +61,7 @@ namespace UndeadSurvivor.UI
         {
             if (gameManager != null)
             {
+                AudioManager.PlaySfx(SfxId.UiClick);
                 gameManager.ReturnToMainMenu();
             }
         }

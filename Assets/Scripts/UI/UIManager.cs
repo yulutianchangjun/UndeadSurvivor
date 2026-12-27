@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UndeadSurvivor.Audio;
 using UndeadSurvivor.Core;
 using UndeadSurvivor.Economy;
 using UndeadSurvivor.Shop;
@@ -98,10 +99,12 @@ namespace UndeadSurvivor.UI
             {
                 if (gameManager.CurrentState == GameState.Resting)
                 {
+                    AudioManager.PlaySfx(SfxId.UiClick);
                     gameManager.RequestState(GameState.Shopping);
                 }
                 else if (gameManager.CurrentState == GameState.Shopping)
                 {
+                    AudioManager.PlaySfx(SfxId.UiClick);
                     gameManager.RequestState(GameState.Resting);
                 }
             }

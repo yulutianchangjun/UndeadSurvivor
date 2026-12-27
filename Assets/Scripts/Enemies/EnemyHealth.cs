@@ -36,6 +36,9 @@ namespace UndeadSurvivor.Enemies
         /// <summary>本敌人死亡事件（仅触发一次，参数为自身）。</summary>
         public event Action<EnemyHealth> OnEnemyDied;
 
+        /// <summary>本敌人受到伤害（含致死一击）时触发，参数为自身；受击音效等表现层订阅。</summary>
+        public event Action<EnemyHealth> OnEnemyDamaged;
+
         private void Awake()
         {
             if (health == null)
@@ -54,6 +57,7 @@ namespace UndeadSurvivor.Enemies
             if (health != null)
             {
                 health.OnDied += HandleDied;
+                health.OnDamaged += HandleDamaged;
             }
         }
 
@@ -62,7 +66,13 @@ namespace UndeadSurvivor.Enemies
             if (health != null)
             {
                 health.OnDied -= HandleDied;
+                health.OnDamaged -= HandleDamaged;
             }
+        }
+
+        private void HandleDamaged(int amount)
+        {
+            OnEnemyDamaged?.Invoke(this);
         }
 
         /// <summary>

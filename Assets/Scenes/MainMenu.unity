@@ -202,6 +202,54 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 43083747}
   m_CullTransparentMesh: 1
+--- !u!1 &160146228
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 160146230}
+  - component: {fileID: 160146229}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &160146229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 160146228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9eac896bdb595ca4bb62fb905a59fe8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  library: {fileID: 11400000, guid: e490968f75cc7884fa38a05fabb56e7d, type: 2}
+  masterVolume: 0.8
+  sourceCount: 6
+  pitchJitter: 0.02
+--- !u!4 &160146230
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 160146228}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &267687572
 GameObject:
   m_ObjectHideFlags: 0
@@ -278,7 +326,7 @@ MonoBehaviour:
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1920, y: 1080}
-  m_ScreenMatchMode: 0
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -837,7 +885,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -460}
-  m_SizeDelta: {x: 1200, y: 40}
+  m_SizeDelta: {x: 1700, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1450506666
 MonoBehaviour:
@@ -852,7 +900,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.55}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.62}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -861,7 +909,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 22
+    m_FontSize: 24
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -872,7 +920,9 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "WASD \u79fb\u52a8 \u00b7 \u9f20\u6807\u7784\u51c6 / \u5de6\u952e\u5c04\u51fb \u00b7 R \u6362\u5f39 \u00b7 Q / 1-3 \u5207\u67aa \u00b7 B \u5546\u5e97\uff08\u4f11\u6574\uff09 \u00b7 Esc \u6682\u505c"
+  m_Text: "WASD \u79FB\u52A8 \xB7 \u9F20\u6807\u7784\u51C6 / \u5DE6\u952E\u5C04\u51FB
+    \xB7 R \u6362\u5F39 \xB7 Q / 1-3 \u5207\u67AA \xB7 B \u5546\u5E97\uFF08\u4F11\u6574\uFF09
+    \xB7 F11 \u5168\u5C4F \xB7 Esc \u6682\u505C"
 --- !u!222 &1450506667
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -966,6 +1016,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1628426999}
   - component: {fileID: 1628426998}
+  - component: {fileID: 1628427000}
   m_Layer: 0
   m_Name: MainMenuController
   m_TagString: Untagged
@@ -1002,6 +1053,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1628427000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1628426997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2559df10a2c4134383d5643b2c165db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  toggleFullscreenKey: 292
+  defaultWindowWidth: 1600
+  defaultWindowHeight: 900
+  clampOversizedWindowOnStart: 1
 --- !u!1 &1708593629
 GameObject:
   m_ObjectHideFlags: 0
@@ -1200,3 +1267,4 @@ SceneRoots:
   - {fileID: 1708593632}
   - {fileID: 267687573}
   - {fileID: 1628426999}
+  - {fileID: 160146230}

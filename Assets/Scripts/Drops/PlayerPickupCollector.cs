@@ -21,6 +21,9 @@ namespace UndeadSurvivor.Drops
         [SerializeField] private WeaponInventory weaponInventory;
         [SerializeField] private CharacterStats stats;
 
+        /// <summary>成功拾取金币/经验/弹药后触发（宝箱除外），参数为奖励类型与实际入账数量；音效等表现层订阅。</summary>
+        public event Action<PickupType, int> OnPickupCollected;
+
         /// <summary>
         /// 玩家拾取了宝箱拾取物。发布者：本组件（Collect 中 TreasureChest 分支）；
         /// 订阅者：TreasureManager（抽取奖励并打开奖励界面）。
@@ -53,6 +56,7 @@ namespace UndeadSurvivor.Drops
                 case PickupType.Coin:
                     if (wallet == null) return false;
                     wallet.Add(pickup.Amount);
+                    OnPickupCollected?.Invoke(PickupType.Coin, pickup.Amount);
                     return true;
 
                 case PickupType.Experience:
@@ -65,11 +69,15 @@ namespace UndeadSurvivor.Drops
                     }
 
                     experienceManager.AddExperience(gained);
+                    OnPickupCollected?.Invoke(PickupType.Experience, gained);
                     return true;
 
                 case PickupType.Ammo:
                     if (weaponInventory == null) return false;
-                    return weaponInventory.AddReserveAmmoToActive(pickup.Amount) > 0;
+                    int added = weaponInventory.AddReserveAmmoToActive(pickup.Amount);
+                    if (added <= 0) return false;
+                    OnPickupCollected?.Invoke(PickupType.Ammo, added);
+                    return true;
 
                 case PickupType.TreasureChest:
                     // 宝箱本身不直接结算奖励：交回宝箱系统打开奖励界面；返回 true 让宝箱拾取物被回收

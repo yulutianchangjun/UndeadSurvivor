@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UndeadSurvivor.Audio;
 using UndeadSurvivor.Core;
 using UndeadSurvivor.Economy;
 using UndeadSurvivor.Shop;
@@ -70,6 +71,7 @@ namespace UndeadSurvivor.UI
         {
             if (gameManager != null && gameManager.CurrentState == GameState.Shopping)
             {
+                AudioManager.PlaySfx(SfxId.UiClick);
                 gameManager.RequestState(GameState.Resting);
             }
         }
@@ -152,7 +154,8 @@ namespace UndeadSurvivor.UI
                 return;
             }
 
-            // 结果消息由 UIManager 订阅 OnPurchaseCompleted 统一提示；本面板只负责发起购买
+            // 结果消息/音效由 UIManager 与 GameSfxListener 订阅 OnPurchaseCompleted 统一处理；本面板只负责发起购买
+            AudioManager.PlaySfx(SfxId.UiClick);
             shopManager.TryPurchase(items[itemIndex]);
         }
     }

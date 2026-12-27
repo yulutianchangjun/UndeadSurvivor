@@ -393,7 +393,8 @@ public static class Stage2Setup
         var scaler = canvasGo.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
+        // Expand：任意窗口比例下虚拟画布不小于 1920×1080，标题/按钮/底部提示不会被裁切
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         // 标题两行拼合（素材 UI_20 = UNDEAD，UI_21 = SURVIVOR）
         Sprite titleTop = LoadSprite(UiTexturePath, "UI_20");
@@ -415,7 +416,7 @@ public static class Stage2Setup
         Button quitButton = CreateButton(canvasGo.transform, "QuitButton", "退出游戏", new Vector2(0f, -220f), new Vector2(360f, 84f), font);
 
         // 底部提示
-        CreateLabel(canvasGo.transform, "Footer", "WASD 移动 · 鼠标瞄准 / 左键射击 · R 换弹 · Q / 1-3 切枪 · B 商店（休整） · Esc 暂停", 22, new Vector2(0f, -460f), new Vector2(1200f, 40f), new Color(1f, 1f, 1f, 0.55f), font);
+        CreateLabel(canvasGo.transform, "Footer", "WASD 移动 · 鼠标瞄准 / 左键射击 · R 换弹 · Q / 1-3 切枪 · B 商店（休整） · F11 全屏 · Esc 暂停", 24, new Vector2(0f, -460f), new Vector2(1700f, 44f), new Color(1f, 1f, 1f, 0.62f), font);
 
         var controllerGo = new GameObject("MainMenuController");
         var menuController = controllerGo.AddComponent<MainMenuController>();

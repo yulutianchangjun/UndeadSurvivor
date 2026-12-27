@@ -2,16 +2,16 @@
 
 > 适用版本：Unity `2022.3.22f1`，目标平台 **Windows x86_64（StandaloneWindows64）**。
 > 本文说明如何把工程构建为可直接运行的 `.exe` 发布包、Development / Release 两套配置、自动化命令、产物目录、无编辑器环境下的发布测试，以及常见问题。
-> 相关脚本：`Assets/Editor/BuildScript.cs`、`Assets/Scripts/Utilities/ReleaseSmokeRunner.cs`、`scripts/build-win64.ps1`、`scripts/build-win64.sh`。
+> 相关脚本：`Assets/Editor/BuildScript.cs`、`Assets/Editor/Stage9Setup.cs`、`Assets/Scripts/Utilities/ReleaseSmokeRunner.cs`、`scripts/build-win64.ps1`、`scripts/build-win64.sh`、`scripts/generate_sfx.py`。
 
 ## 1. 交付产物一览（2026-12-27 实测）
 
 | 配置 | 命令 | 输出目录 | 是否 zip | 实测体积 | 实测耗时* |
 | --- | --- | --- | --- | --- | --- |
-| **Release（正式版）** | `BuildScript.BuildWindowsRelease` | `Build/Release/Windows/` | 是 → `Build/Release/UndeadSurvivor_Win64_v1.0.zip` | 可执行目录 75.6 MB；zip 27.9 MB | 15.7s（首次/冷缓存约 70s） |
-| **Development（开发版）** | `BuildScript.BuildWindowsDevelopment` | `Build/Development/Windows/` | 否 | 101.4 MB（含调试符号，体积更大） | 54.3s |
+| **Release（正式版）** | `BuildScript.BuildWindowsRelease` | `Build/Release/Windows/` | 是 → `Build/Release/UndeadSurvivor_Win64_v1.0.zip` | 可执行目录 75.6 MB；zip 28.0 MB（163 个文件） | 7.1s（热缓存增量；冷缓存首次约 70s） |
+| **Development（开发版）** | `BuildScript.BuildWindowsDevelopment` | `Build/Development/Windows/` | 否 | 101.5 MB（含调试符号，体积更大） | 23.2s |
 
-\* 耗时为当前机器此次实测，随机器与缓存变化。两套配置均已在**无 Unity 编辑器**环境下运行并通过内置冒烟自检（各 **43/43 PASS，退出码 0**，见第 8 节）。
+\* 耗时为当前机器此次实测，随机器与缓存变化。两套配置均已在**无 Unity 编辑器**环境下运行并通过内置冒烟自检（各 **52/52 PASS，退出码 0**，见第 8 节）。
 
 > `Build/` 已在 `.gitignore` 中忽略（`[Bb]uild/`、`*.exe` 等），构建产物不进入版本库；需要分发时只发 Release 的 zip。
 
@@ -44,15 +44,18 @@
 | Company Name / Product Name | `UndeadSurvivor` / `UndeadSurvivor` | Player Settings；`BuildScript.ApplyRecommendedSettings()` 自动对齐 |
 | 版本号 | `1.0`（`bundleVersion`，自动进入 zip 文件名） | 同上 |
 | 应用图标 | `Assets/Art/UI/AppIcon.png`（256×256，由农夫 `Farmer 1_0` 生成的像素图标，Point/无压缩/无 Mipmap），写入 Standalone → Application 的 8 个图标槽位 | 同上；ProjectSettings 的 `m_BuildTargetIcons` 引用该资产 |
-| 默认分辨率 | 1920 × 1080 | Player Settings |
-| 全屏模式 | `FullScreenWindow`（无边框全屏） | Player Settings |
+| 默认窗口分辨率 | 1600 × 900（窗口模式的默认/还原尺寸，16:9 与 UI 设计分辨率同比例） | Player Settings；`BuildScript.ApplyRecommendedSettings()` 对齐 |
+| 默认窗口模式 | `Windowed`（默认 1600×900 普通窗口，带标题栏：可拖动边框缩放、点最大化/还原；`F11`/`Alt+Enter` 切全屏）。注：实测 Unity 2022.3 Windows 下 `MaximizedWindow` 会表现为 `FullScreenWindow`（无边框全屏，无标题栏/最大化按钮），故不用它作默认 | Player Settings；`BuildScript` 对齐并校验 |
+| Resizable Window | 开启（允许拖动边框自由缩放、标题栏最大化/还原） | Player Settings；`BuildScript` 对齐并校验 |
+| Allow Fullscreen Switch | 开启（`Alt+Enter` 原生切换全屏；`F11` 由 `WindowModeController` 切换无边框全屏） | Player Settings；`BuildScript` 对齐并校验 |
+| UI 自适应 | 两场景 `CanvasScaler`：`ScaleWithScreenSize` 参考 1920×1080 + `ScreenMatchMode.Expand`（任意窗口比例下虚拟画布不小于 1920×1080，面板不被裁切） | `Stage7Setup` / `Stage9Setup` 写入场景 |
 | Run In Background | 开启 | Player Settings |
 | Scripting Backend | **Mono2x**（`GetScriptingBackend(Standalone)` 日志确认） | `BuildScript` 显式固定；若后续装上 IL2CPP 模块可改 |
 | Managed Stripping Level | **Disabled**（不做托管裁剪，避免误删序列化/枚举反射路径） | `BuildScript` 显式固定 |
 | 启动场景顺序 | `Assets/Scenes/MainMenu.unity` → `Assets/Scenes/Game.unity`（MainMenu 必须是第一个启用的场景） | `ProjectSettings/EditorBuildSettings.asset` |
 | 构建选项 | Release：`BuildOptions.None`；Development：`BuildOptions.Development` | `BuildPlayerOptions.options` |
 
-- 上述推荐设置由 `BuildScript.ApplyRecommendedSettings()` **幂等**执行：进入任意构建前自动调用；也可单独通过菜单 `Tools/Build/应用推荐构建设置（名称/图标/分辨率/后端）` 或 CLI：
+- 上述推荐设置由 `BuildScript.ApplyRecommendedSettings()` **幂等**执行：进入任意构建前自动调用；也可单独通过菜单 `Tools/Build/应用推荐构建设置（名称/图标/窗口/分辨率/后端）` 或 CLI：
 
 ```bash
 "$UNITY" -batchmode -nographics -quit -projectPath "<项目目录>" \
@@ -145,18 +148,18 @@ UNITY_PATH="/c/Program Files/Unity/Hub/Editor/2022.3.22f1/Editor/Unity.exe" bash
 
 1. 场景：Build Settings 中 `MainMenu.unity`、`Game.unity` 都已启用且文件存在；**第一个启用的场景必须是 MainMenu**（保证启动进主菜单）。
 2. 应用身份：`productName`、`companyName`、`bundleVersion` 均非空。
-3. 分辨率与全屏：宽 ≥ 640、高 ≥ 480，`fullScreenMode == FullScreenWindow`。
+3. 窗口模式与分辨率：宽 ≥ 640、高 ≥ 480；`fullScreenMode == Windowed`；`resizableWindow == true`；`allowFullscreenSwitch == true`（窗口可自由缩放/最大化，`Alt+Enter` 可切全屏）。
 4. 图标：`Assets/Art/UI/AppIcon.png` 存在且 Standalone Application 的图标槽位全部已赋值。
 5. 平台支持：`BuildPipeline.IsBuildTargetSupported(Standalone, StandaloneWindows64)` 为真（已安装 Windows Build Support）。
 6. 每次构建开始前都会记录一行完整配置日志，形如：
-   `[BuildScript] 构建配置：配置=Release, 目标=StandaloneWindows64, 后端=Mono2x, 剥离=Disabled, 应用=UndeadSurvivor/UndeadSurvivor v1.0, 默认分辨率=1920×1080 (FullScreenWindow), Development=False`
+   `[BuildScript] 构建配置：配置=Release, 目标=StandaloneWindows64, 后端=Mono2x, 剥离=Disabled, 应用=UndeadSurvivor/UndeadSurvivor v1.0, 默认窗口=1600×900 (Windowed, resizable=True), Development=False`
    以及场景顺序与输出路径。
 
 **其它保证**
 
 - **清理旧产物**：构建前删除当前配置的 `Windows/` 目录再重建，避免上一次的残留文件混进新包（Release 与 Development 互不影响）。
 - **结果判定**：`BuildPipeline.BuildPlayer` 返回的 `BuildReport.summary.result == BuildResult.Succeeded` 才算成功；失败时输出 result/errors/warnings 并抛异常（菜单弹窗提示）。
-- **压缩（仅 Release）**：成功后遍历 `Build/Release/Windows/`，用 `ZipArchive` 生成 `Build/Release/UndeadSurvivor_Win64_v<版本>.zip`；zip 内顶层目录固定为 `UndeadSurvivor/`；自动跳过路径含 `_DoNotShip` 的调试信息文件（实测跳过 `UndeadSurvivor_BurstDebugInformation_DoNotShip/` 1 个文件，打包 162 个文件）。构建目录本身保留该 Unity 自动生成的调试目录，正式分发前可手动删除（zip 已排除）。
+- **压缩（仅 Release）**：成功后遍历 `Build/Release/Windows/`，用 `ZipArchive` 生成 `Build/Release/UndeadSurvivor_Win64_v<版本>.zip`；zip 内顶层目录固定为 `UndeadSurvivor/`；自动跳过路径含 `_DoNotShip` 的调试信息文件（实测打包 163 个文件，跳过 0 个；存在 `UndeadSurvivor_BurstDebugInformation_DoNotShip/` 等名称含 `_DoNotShip` 的调试信息时会自动排除；20 个音效 WAV 作为 AudioClip 资源打包进 `UndeadSurvivor_Data`，不单独出现在 zip 文件列表中）。构建目录本身保留该 Unity 自动生成的调试目录，正式分发前可手动删除（zip 已排除）。
 - 幂等推荐设置：`ApplyRecommendedSettings()` 只在值不同时修改并保存资产，不会每次构建弄脏工程；当前工程设置已经对齐。
 
 ## 7. 发布目录结构
@@ -213,38 +216,40 @@ UndeadSurvivor/
 echo $?   # 0 = 全部通过
 ```
 
-自检覆盖（共 43 项）：运行环境为独立构建（非编辑器）→ 启动场景为 MainMenu → 主菜单控制器/标题 Sprite/开始与退出按钮 → 加载 Game 场景 → GameManager 状态 Playing、PoolManager/TreasureManager 实例 → 玩家对象、100/100 生命、精灵与 URP 材质、Animator 与动画片段、武器背包（`WeaponDefinition` SO：Pistol 10 发 / 备弹 80）、经济/经验/增幅组件 → UIManager 与面板引用、商店目录（`ShopCatalog` SO）5 件商品 → 等待首波敌人生成（波次 + 对象池 + 刷怪）、波次为第 1 波、敌人精灵/Animator/`EnemyDefinition` 属性（HP 30）、场景所有激活 `SpriteRenderer` 无丢失 Sprite → 暂停（`timeScale=0`）与恢复 → 升级（加经验→LevelUp 暂停→3 个候选→面板显示且 3 张卡→选择后恢复 Playing）→ 商店（Resting→Shopping、面板 5 行、购买弹药扣款 40→32、关闭回 Resting）→ 宝箱（`ClaimFree` 免费且金币不变、Treasure 状态与 `TreasurePanel` 显隐、回 Resting/Playing）→ 玩家受伤致死进入 GameOver（`timeScale=0`、`GameOverPanel` 显示）。
+自检覆盖（共 52 项）：运行环境为独立构建（非编辑器）→ 启动场景为 MainMenu → 主菜单控制器/标题 Sprite/开始与退出按钮、主菜单 `AudioManager`/`AudioLibrary`、`WindowModeController`、Canvas `Expand` 自适应 → 加载 Game 场景 → GameManager 状态 Playing、PoolManager/TreasureManager 实例 → `AudioManager` 与 20 条音效映射、`GameSfxListener`、`WindowModeController`、Game Canvas `Expand` 自适应、20 种音效片段全部可解析并成功播放（`UiClick` 计数 +1）→ 玩家对象、100/100 生命、精灵与 URP 材质、Animator 与动画片段、武器背包（`WeaponDefinition` SO：Pistol 10 发 / 备弹 80）、经济/经验/增幅组件 → UIManager 与面板引用、商店目录（`ShopCatalog` SO）5 件商品 → 等待首波敌人生成（波次 + 对象池 + 刷怪）、波次为第 1 波、玩法事件驱动音效（首波 `WaveStart`）、敌人精灵/Animator/`EnemyDefinition` 属性（HP 30）、场景所有激活 `SpriteRenderer` 无丢失 Sprite → 暂停（`timeScale=0`）与恢复 → 升级（加经验→LevelUp 暂停→3 个候选→面板显示且 3 张卡→选择后恢复 Playing）→ 商店（Resting→Shopping、面板 5 行、购买弹药扣款 40→32、关闭回 Resting）→ 宝箱（`ClaimFree` 免费且金币不变、Treasure 状态与 `TreasurePanel` 显隐、回 Resting/Playing）→ 玩家受伤致死进入 GameOver（`timeScale=0`、`GameOverPanel` 显示）。
 
 **本次实测（2026-12-27）**
 
 | 构建 | 命令 | 退出码 | 报告 |
 | --- | --- | --- | --- |
-| Release | 上述命令，直接运行 `Build/Release/Windows/UndeadSurvivor.exe` | **0** | `ReleaseSmoke: PASSED  passed=43 failed=0`（`Build/Release/smoke_report.txt`） |
-| Development | 同参数运行 `Build/Development/Windows/UndeadSurvivor.exe` | **0** | `ReleaseSmoke: PASSED  passed=43 failed=0` |
+| Release | 上述命令，直接运行 `Build/Release/Windows/UndeadSurvivor.exe` | **0** | `ReleaseSmoke: PASSED  passed=52 failed=0`（`Build/Release/smoke_report.txt`） |
+| Development | 同参数运行 `Build/Development/Windows/UndeadSurvivor.exe` | **0** | `ReleaseSmoke: PASSED  passed=52 failed=0` |
 
 两次运行的 `Player.log` 中均无 `Exception` / `NullReference` / 资源缺失错误。
 
-> 音频与存档：本项目**未实现**音频系统与存档/最高分，因此「音效正常」「存档正常」在自检报告中标记为 N/A，不属于失败项；其余验证项均通过。若后续接入音频/存档，可在 `ReleaseSmokeRunner.RunChecks` 中追加对应断言。
+> 音频与存档：音频系统已实现并在自检中自动验证（`AudioLibrary` 20 条映射、20 个 `AudioClip` 在发布包内可解析、`AudioManager.Play` 成功且计数递增、首波 `WaveStart` 由事件驱动播放）；实际听感由 8.2 人工验收覆盖。本项目**未实现**存档/最高分，因此「存档正常」在自检中标记为 N/A，不属于失败项；若后续接入存档，可在 `ReleaseSmokeRunner.RunChecks` 中追加对应断言。
 
 ### 8.2 人工发布验收清单（在非工程目录验证 zip）
 
 1. 把 `Build/Release/UndeadSurvivor_Win64_v1.0.zip` 复制到**工程外**的任意目录（例如桌面临时文件夹）并解压，得到 `UndeadSurvivor/` 文件夹（确认不依赖工程里的 `Assets/`、`Library/`）。
-2. 双击 `UndeadSurvivor/UndeadSurvivor.exe`：应以 1920×1080 全屏窗口启动，出现主菜单（像素标题、开始游戏/退出游戏按钮、底部最终操作提示），无黑屏/报错弹窗；首次启动若被 Windows SmartScreen 拦截，点「更多信息 → 仍要运行」。
-3. 点「开始游戏」：进入地图，1 秒后敌人从四周边缘出现；WASD 移动、鼠标瞄准、左键射击、R 换弹、Q / 1-3 切枪；受伤闪红、击杀掉落金币/经验/弹药并可自动拾取。
-4. 清空第 1 波进入休整：按 `B` 或点按钮开商店，购买步枪/弹药/增幅生效，金币不足时提示失败；关闭商店回到休整。
-5. 升到 2 级：游戏暂停并出现 3 张不重复增幅卡，点击后生效并恢复；打到第 2 波确认复用过的敌人可正常被击杀。
-6. 第 5 波特殊宝箱（可选长测）：最后一只敌人掉宝箱，走近拾取 → 奖励面板 →「领取奖励」只出现一条提示、金币不变、效果生效。
-7. `Esc` 暂停/继续；被敌人击杀后显示「游戏结束」与坚持波次；「重新开始」回到初始状态（金币 40、Lv1、仅手枪）、「返回主菜单」回到主菜单；退出按钮可正常关闭进程。
-8. 已知未实现项（非缺陷）：音频（无音效）、存档/最高分、设置菜单、额外怪物种类（仅 Basic）。
+2. 双击 `UndeadSurvivor/UndeadSurvivor.exe`：默认以 **1600×900 普通窗口**（带标题栏，可拖动边框缩放/点最大化/还原）启动，出现主菜单（像素标题、开始游戏/退出游戏按钮、底部含 `F11 全屏` 的最终操作提示），无黑屏/报错弹窗；首次启动若被 Windows SmartScreen 拦截，点「更多信息 → 仍要运行」。
+3. **窗口自适应**：点标题栏「还原」，把窗口任意拉窄/压低，确认主菜单标题/按钮/底部提示不被裁切；进入游戏后再重复一次，确认中央面板（升级/商店/暂停/结束）与 HUD 都随窗口缩放且完整可见；按 `F11` 切无边框全屏、再按一次恢复窗口并回到之前的窗口尺寸；点标题栏最大化正常。
+4. 点「开始游戏」：进入地图，1 秒后敌人从四周边缘出现；WASD 移动、鼠标瞄准、左键射击、R 换弹、Q / 1-3 切枪；受伤闪红、击杀掉落金币/经验/弹药并可自动拾取。
+5. **音效**：主菜单开始/退出按钮有点击音；进入游戏后开火（Pistol/Rifle/Shotgun 音色不同）、换弹、空仓扣扳机、子弹命中与击杀、玩家受伤/死亡、拾取金币/经验/弹药、升级三选一、购买成功/失败/已拥有、波次开始/结束、宝箱掉落/打开、暂停/继续/重开/商店开关与购买/领取奖励均能听到对应提示音；暂停界面点按钮仍有音效。
+6. 清空第 1 波进入休整：按 `B` 或点按钮开商店，购买步枪/弹药/增幅生效，金币不足时提示失败；关闭商店回到休整。
+7. 升到 2 级：游戏暂停并出现 3 张不重复增幅卡，点击后生效并恢复；打到第 2 波确认复用过的敌人可正常被击杀。
+8. 第 5 波特殊宝箱（可选长测）：最后一只敌人掉宝箱，走近拾取 → 奖励面板 →「领取奖励」只出现一条提示、金币不变、效果生效。
+9. `Esc` 暂停/继续；被敌人击杀后显示「游戏结束」与坚持波次；「重新开始」回到初始状态（金币 40、Lv1、仅手枪）、「返回主菜单」回到主菜单；退出按钮可正常关闭进程。
+10. 已知未实现项（非缺陷）：存档/最高分、设置菜单（音量/键位）、背景音乐（仅有 20 个占位提示音效）、额外怪物种类（仅 Basic）。
 
 ### 8.3 自动化的覆盖边界
 
-- 8.1 的独立自检不模拟真实鼠标/键盘点击（`PlayerInputReader` 读取真实输入），因此键鼠手感、UI 布局观感、完整一局到第 5 波宝箱实际掉落等由 **PlayMode 测试（39 项）+ 上述人工清单** 共同覆盖。
+- 8.1 的独立自检不模拟真实鼠标/键盘点击（`PlayerInputReader` 读取真实输入），因此键鼠手感、窗口拖拽/最大化的实际观感、音效听感、完整一局到第 5 波宝箱实际掉落等由 **PlayMode 测试（42 项）+ 上述人工清单** 共同覆盖。
 - 完整的系统级测试（状态机、波次循环、掉落、商店边界、宝箱防重、UI 面板等）见 `Docs/06_测试报告.md`；本节的独立自检专门回答「打成 exe 之后在无编辑器环境还能不能跑」。
 
 ## 9. 体积与优化建议
 
-- **Release vs Development**：Development 包含调试符号与开发功能，实测 101.4 MB vs 75.6 MB；发布请用 Release。
+- **Release vs Development**：Development 包含调试符号与开发功能，实测 101.5 MB vs 75.6 MB；发布请用 Release。
 - **IL2CPP**：需要 Unity Hub 安装 IL2CPP 模块 + 本机 C++ 工具链，构建更慢、配置更复杂；当前用 Mono 足够学习/小型发布。如改用 IL2CPP：安装模块后把 `BuildScript.ApplyRecommendedSettings` 中的 `ScriptingImplementation.Mono2x` 改为 `IL2CPP`，并在 `ValidateConfiguration` 中相应检查即可。
 - **Managed Stripping**：`Disabled` 最稳妥；改为 `Low/Medium` 可略微减小托管程序集并降低启动开销，但需回归验证（本项目用到 `Enum.GetValues` 等反射，裁剪需谨慎）。
 - **压缩方式说明**：Unity 对 Player 构建本身没有 `LZ4/LZ4HC` 选项（那是 `AssetBundle` / Addressables / Unity 6 内容管线的压缩算法）；本项目未用 AssetBundle，分发包用通用 zip（Deflate）压缩即可。
@@ -263,7 +268,7 @@ echo $?   # 0 = 全部通过
 
 - **Build Pipeline（构建管线）**：Unity 把「编辑器中的工程」转换成「平台可执行程序」的流水线——编译 C# 用户程序集与引擎代码、序列化并打包场景/资源/SO/着色器、合并生成 `_Data` 目录、复制对应平台的 Player 运行时。在本项目中体现为 `BuildScript.BuildWindowsInternal` 的全过程：配置检查 → `BuildPipeline.BuildPlayer` → 读取 `BuildReport`（result/size/time）→ 后处理 zip。调试时看 `Logs/build_release.log`（Editor 端）与 `Build/Release/player_release.log`（Player 端）。
 - **Asset Serialization（资源序列化）**：场景（`Game.unity`）、Prefab、ScriptableObject（`WeaponDefinition`、`EnemyDefinition`、`WaveConfig`…）在编辑器中都是序列化数据；`.meta` 保存 GUID，场景/Prefab/资产之间通过 GUID + fileID 引用。构建时 Unity 把这些资产转换成 Player 能加载的二进制（`_Data/level0`、`sharedassets*.assets` 等）；因此「资产引用丢失（Missing Script / 图标变白 / SO 为空）」既可能是代码问题，也可能是序列化/GUID 问题——本项目阶段七踩过的「SO 必须一类一文件」正是序列化绑定规则的直接后果。GUID 与 `.meta` 必须随资源一起提交 Git。
-- **Platform Compatibility（平台兼容性）**：同一工程面向不同平台时，脚本后端（Mono / IL2CPP）、输入方式、分辨率与全屏、图形 API（Windows 用 Direct3D11，WebGL 用 WebGL2）、资源压缩格式、权限与商店要求都不同。本项目目前只面向 Windows 桌面，用旧 Input Manager、Mono 后端、1920×1080 全屏窗口；若要扩展到 Android/WebGL，需分别处理输入、构建模块与 UI 适配。
+- **Platform Compatibility（平台兼容性）**：同一工程面向不同平台时，脚本后端（Mono / IL2CPP）、输入方式、分辨率与全屏、图形 API（Windows 用 Direct3D11，WebGL 用 WebGL2）、资源压缩格式、权限与商店要求都不同。本项目目前只面向 Windows 桌面，用旧 Input Manager、Mono 后端、默认 1600×900 可缩放窗口（带标题栏、可最大化 + `F11` 全屏，`CanvasScaler` Expand 自适应）；若要扩展到 Android/WebGL，需分别处理输入（虚拟摇杆）、构建模块与 UI 适配。
 
 官方文档：
 - Unity Build Settings：https://docs.unity3d.com/Manual/BuildSettings.html
@@ -282,16 +287,20 @@ echo $?   # 0 = 全部通过
 | `Build/` 下的内容被 Git 忽略了吗 | 是（`.gitignore` 的 `[Bb]uild/`、`*.exe` 等），不要把构建产物提交仓库；发版用 zip |
 | exe 首次运行被 SmartScreen 拦截 | 未签名的独立 exe 正常提示：更多信息 → 仍要运行；正式对外分发可考虑代码签名 |
 | 图标没有生效 | 确认 `Assets/Art/UI/AppIcon.png` 存在且执行过 `Tools/Build/应用推荐构建设置`，再重新构建；ProjectSettings 中 `m_BuildTargetIcons` 应有 8 个槽位引用该资产 |
+| 窗口不能拖动缩放 / 标题栏没有最大化按钮 / 默认不是大窗口 | 检查 `ProjectSettings/ProjectSettings.asset`：`resizableWindow: 1`、`fullscreenMode: 3`（Windowed）、`defaultScreenWidth/Height: 1600/900`、`allowFullscreenSwitch: 1`；重新执行 `Tools/Build/应用推荐构建设置` 或运行构建脚本会自动对齐并校验（日志 `[BuildScript] ... 默认窗口=1600×900 (Windowed, resizable=True)`） |
+| 窗口缩放后界面被裁切/太小 | 两场景 `CanvasScaler` 应为 `ScaleWithScreenSize` + `Expand`、参考分辨率 1920×1080（`Stage7Setup`/`Stage9Setup` 或 `ReleaseSmokeRunner` 自检）；最小字号已在阶段九上调，最大化或 `F11` 全屏即可放大；极端窄窗口可按 `F11` 全屏。若上次以命令行 `-screen-width 960 -screen-height 540` 启动过（Unity 会写入注册表记住窗口模式/尺寸），`WindowModeController.Start` 检测到窗口 < 1280×720 会自动恢复为 1600×900 窗口（按显示器 90% 收敛）；之后点标题栏最大化/F11 即可 |
+| 没有声音 | ① 场景需有 `AudioManager` + `AudioLibrary` 引用（主菜单与 Game 各一个，重跑 `Tools/Stage9/Setup Audio & Window`）；② 主相机需有 `AudioListener`；③ 系统/Unity 未静音，`AudioManager.masterVolume > 0`；④ `Assets/Audio/sfx_*.wav` 缺失时先运行 `python scripts/generate_sfx.py`；⑤ 可在编辑器 Console 搜索 `[Audio]`（当前无音频错误日志，若静音设备下 `PlayOneShot` 会被系统忽略） |
+| 想替换占位音效 | 直接用同名 WAV 覆盖 `Assets/Audio/sfx_*.wav`（保留 `.meta` 即保留 GUID，`AudioLibrary` 引用不丢）；或修改 `scripts/generate_sfx.py` 参数后重新运行脚本，再执行 `Tools/Stage9/Setup Audio & Window` 重新绑定；单个音效音量在 `AudioLibrary.asset` 对应条目 `volume` 调整 |
 | 改了版本号 zip 名字没变 | zip 名取 `PlayerSettings.bundleVersion`；重新执行构建即可（旧 zip 会被同名覆盖，若版本变化会留下旧版本 zip，可手动清理） |
 
 ## 13. 发布前检查清单
 
-- [ ] `Tools/Build/应用推荐构建设置` 已执行或构建日志中配置行符合预期（应用名/版本/分辨率/后端/图标）。
+- [ ] `Tools/Build/应用推荐构建设置` 已执行或构建日志中配置行符合预期（应用名/版本/默认窗口=1600×900 Windowed、resizable=True/后端/图标）。
 - [ ] Build Settings 场景顺序为 `MainMenu` → `Game`（均启用）。
 - [ ] 版本号已按发布需要更新（`bundleVersion`）。
-- [ ] EditMode 85/85、PlayMode 39/39 通过（`Docs/06_测试报告.md`）。
+- [ ] EditMode 85/85、PlayMode 42/42 通过（`Docs/06_测试报告.md`）。
 - [ ] `powershell -ExecutionPolicy Bypass -File scripts\build-win64.ps1 -Configuration All` 成功。
 - [ ] Release 独立自检通过：`UndeadSurvivor.exe -smokeTest -smokeReport ...` 退出码 0、`failed=0`。
-- [ ] 将 `Build/Release/UndeadSurvivor_Win64_v<版本>.zip` 解压到工程外目录，按 8.2 人工清单点一遍主菜单→游戏→暂停→升级→商店→死亡→重开。
-- [ ] zip 内仅顶层目录 `UndeadSurvivor/`，无 `_DoNotShip`，大小正常（本次 27.9 MB / 162 文件）。
+- [ ] 将 `Build/Release/UndeadSurvivor_Win64_v<版本>.zip` 解压到工程外目录，按 8.2 人工清单点一遍主菜单→窗口缩放/最大化/F11→游戏→音效→暂停→升级→商店→死亡→重开。
+- [ ] zip 内仅顶层目录 `UndeadSurvivor/`，无 `_DoNotShip`，大小正常（本次 28.0 MB / 163 文件）。
 - [ ] 不提交 `Build/` 与任何构建产物到 Git。
