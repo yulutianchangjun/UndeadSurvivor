@@ -412,15 +412,17 @@ public static class Stage2Setup
 
         // 按钮
         Font font = GetBuiltinFont();
-        Button startButton = CreateButton(canvasGo.transform, "StartButton", "开始游戏", new Vector2(0f, -110f), new Vector2(360f, 84f), font);
-        Button quitButton = CreateButton(canvasGo.transform, "QuitButton", "退出游戏", new Vector2(0f, -220f), new Vector2(360f, 84f), font);
+        Button startButton = CreateButton(canvasGo.transform, "StartButton", "普通模式 · 10 波通关", new Vector2(0f, -60f), new Vector2(460f, 76f), font);
+        Button endlessButton = CreateButton(canvasGo.transform, "EndlessButton", "无尽模式 · 无限成长", new Vector2(0f, -158f), new Vector2(460f, 76f), font);
+        Button quitButton = CreateButton(canvasGo.transform, "QuitButton", "退出游戏", new Vector2(0f, -256f), new Vector2(460f, 76f), font);
 
         // 底部提示
-        CreateLabel(canvasGo.transform, "Footer", "WASD 移动 · 鼠标瞄准 / 左键射击 · R 换弹 · Q / 1-3 切枪 · B 商店（休整） · F11 全屏 · Esc 暂停", 24, new Vector2(0f, -460f), new Vector2(1700f, 44f), new Color(1f, 1f, 1f, 0.62f), font);
+        CreateLabel(canvasGo.transform, "Footer", "左键射击 · 右键/F 近战 · 双击方向键无敌冲刺 · R 换弹 · Q/1-3 切枪 · B 商店 · F11 全屏 · Esc 暂停", 21, new Vector2(0f, -460f), new Vector2(1880f, 44f), new Color(1f, 1f, 1f, 0.62f), font);
 
         var controllerGo = new GameObject("MainMenuController");
         var menuController = controllerGo.AddComponent<MainMenuController>();
         SetObjectReference(menuController, "startButton", startButton);
+        SetObjectReference(menuController, "endlessButton", endlessButton);
         SetObjectReference(menuController, "quitButton", quitButton);
 
         EditorSceneManager.MarkSceneDirty(scene);

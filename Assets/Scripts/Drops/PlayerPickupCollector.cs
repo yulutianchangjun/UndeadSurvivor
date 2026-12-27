@@ -20,6 +20,7 @@ namespace UndeadSurvivor.Drops
         [SerializeField] private ExperienceManager experienceManager;
         [SerializeField] private WeaponInventory weaponInventory;
         [SerializeField] private CharacterStats stats;
+        [SerializeField] private CharacterHealth health;
 
         /// <summary>成功拾取金币/经验/弹药后触发（宝箱除外），参数为奖励类型与实际入账数量；音效等表现层订阅。</summary>
         public event Action<PickupType, int> OnPickupCollected;
@@ -37,6 +38,7 @@ namespace UndeadSurvivor.Drops
             if (experienceManager == null) experienceManager = GetComponent<ExperienceManager>();
             if (weaponInventory == null) weaponInventory = GetComponent<WeaponInventory>();
             if (stats == null) stats = GetComponent<CharacterStats>();
+            if (health == null) health = GetComponent<CharacterHealth>();
         }
 
         /// <summary>
@@ -77,6 +79,15 @@ namespace UndeadSurvivor.Drops
                     int added = weaponInventory.AddReserveAmmoToActive(pickup.Amount);
                     if (added <= 0) return false;
                     OnPickupCollected?.Invoke(PickupType.Ammo, added);
+                    return true;
+
+                case PickupType.Health:
+                    if (health == null || health.IsDead || health.CurrentHealth >= health.MaxHealth) return false;
+                    int before = health.CurrentHealth;
+                    health.Heal(pickup.Amount);
+                    int healed = health.CurrentHealth - before;
+                    if (healed <= 0) return false;
+                    OnPickupCollected?.Invoke(PickupType.Health, healed);
                     return true;
 
                 case PickupType.TreasureChest:

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 315fe7a810055c343a205cb22f798486, type: 3}
+  m_Name: ShopItem_Heal_Medkit
+  m_EditorClassIdentifier: 
+  id: heal_medkit
+  displayName: "\u6025\u6551\u836F\u7BB1"
+  icon: {fileID: 1168894459, guid: 2a0b6a06b8128274fb3fab41a158b3d0, type: 3}
+  description: "\u7ACB\u5373\u6062\u590D 40 \u70B9\u751F\u547D\uFF1B\u6EE1\u8840\u65F6\u65E0\u6CD5\u8D2D\u4E70\u3002"
+  price: 25
+  healAmount: 40

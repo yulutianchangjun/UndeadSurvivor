@@ -40,7 +40,8 @@ namespace UndeadSurvivor.Enemies
         /// <param name="definition">敌人基础配置。</param>
         /// <param name="wave">当前波次（从 1 开始）。</param>
         /// <param name="scaling">波次成长配置；为 null 时使用基础值。</param>
-        public void Apply(EnemyDefinition definition, int wave, WaveScalingConfig scaling)
+        /// <param name="uncapped">无尽模式：忽略移动速度成长上限（生命/伤害线性成长本身无上限）。</param>
+        public void Apply(EnemyDefinition definition, int wave, WaveScalingConfig scaling, bool uncapped = false)
         {
             if (definition == null)
             {
@@ -50,9 +51,9 @@ namespace UndeadSurvivor.Enemies
 
             if (scaling != null)
             {
-                MaxHealth = scaling.ScaleHealth(definition.MaxHealth, wave);
-                MoveSpeed = scaling.ScaleMoveSpeed(definition.MoveSpeed, wave);
-                AttackDamage = scaling.ScaleDamage(definition.AttackDamage, wave);
+                MaxHealth = scaling.ScaleHealth(definition.MaxHealth, wave, uncapped);
+                MoveSpeed = scaling.ScaleMoveSpeed(definition.MoveSpeed, wave, uncapped);
+                AttackDamage = scaling.ScaleDamage(definition.AttackDamage, wave, uncapped);
             }
             else
             {

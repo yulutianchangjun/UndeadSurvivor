@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7825cb08a122ded4a8f039fff9f1c8eb, type: 3}
+  m_Name: Melee_Pitchfork
+  m_EditorClassIdentifier: 
+  id: melee_pitchfork
+  displayName: "\u5E72\u8349\u53C9"
+  description: "\u8FD1\u6218\u6325\u51FB\uFF0C\u65E0\u9700\u5F39\u836F\uFF1B\u547D\u4E2D\u9020\u6210\u4F24\u5BB3\u5E76\u51FB\u9000\u654C\u4EBA\u3002"
+  baseDamage: 18
+  range: 1.9
+  arcAngle: 120
+  cooldown: 0.55
+  knockbackSpeed: 7
+  knockbackDuration: 0.18

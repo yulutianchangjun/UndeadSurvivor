@@ -15,6 +15,7 @@ namespace UndeadSurvivor.UI
     {
         [SerializeField] private GameManager gameManager;
         [SerializeField] private WaveManager waveManager;
+        [SerializeField] private Text titleText;
         [SerializeField] private Text summaryText;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button mainMenuButton;
@@ -45,7 +46,18 @@ namespace UndeadSurvivor.UI
             }
 
             int wave = waveManager != null ? Mathf.Max(1, waveManager.CurrentWave) : 1;
-            summaryText.text = $"你坚持到了第 {wave} 波";
+            bool victory = gameManager != null && gameManager.CurrentState == GameState.Victory;
+            if (titleText != null)
+            {
+                titleText.text = victory ? "胜利！" : "游戏结束";
+                titleText.color = victory
+                    ? new Color(0.72f, 1f, 0.72f, 1f)
+                    : new Color(1f, 0.75f, 0.7f, 1f);
+            }
+
+            summaryText.text = victory
+                ? $"你成功守住了全部 {wave} 波！"
+                : $"你坚持到了第 {wave} 波";
         }
 
         private void HandleRestartClicked()

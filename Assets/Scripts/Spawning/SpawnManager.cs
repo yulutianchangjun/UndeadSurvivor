@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UndeadSurvivor.Core;
 using UndeadSurvivor.Enemies;
 using UndeadSurvivor.Pooling;
 using UndeadSurvivor.Waves;
@@ -72,7 +73,11 @@ namespace UndeadSurvivor.Spawning
                 return null;
             }
 
-            enemy.Initialize(definition, playerTarget, wave, scalingConfig);
+            // 无尽模式下敌人成长不设上限（普通模式受 WaveScalingConfig 中移速上限约束）
+            bool endless = GameManager.Instance != null
+                ? GameManager.Instance.IsEndlessMode
+                : GameSession.SelectedMode == GameMode.Endless;
+            enemy.Initialize(definition, playerTarget, wave, scalingConfig, endless);
             OnEnemySpawned?.Invoke(enemy);
             return enemy;
         }

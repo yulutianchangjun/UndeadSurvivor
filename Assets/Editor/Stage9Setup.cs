@@ -37,7 +37,7 @@ public static class Stage9Setup
     private const string AudioFolder = "Assets/Audio";
     private const string LibraryFolder = "Assets/ScriptableObjects/Audio";
     private const string LibraryPath = LibraryFolder + "/AudioLibrary.asset";
-    private const string FooterHint = "WASD 移动 · 鼠标瞄准 / 左键射击 · R 换弹 · Q / 1-3 切枪 · B 商店（休整） · F11 全屏 · Esc 暂停";
+    private const string FooterHint = "左键射击 · 右键/F 近战 · 双击方向键无敌冲刺 · R 换弹 · Q/1-3 切枪 · B 商店 · F11 全屏 · Esc 暂停";
 
     /// <summary>SfxId → 音频文件（不含扩展名）/ 单条音量。</summary>
     private static readonly (SfxId id, string file, float volume)[] SfxTable =
@@ -61,7 +61,15 @@ public static class Stage9Setup
         (SfxId.WaveComplete, "sfx_wave_clear", 0.85f),
         (SfxId.TreasureDrop, "sfx_treasure_drop", 0.85f),
         (SfxId.TreasureOpen, "sfx_treasure_open", 0.9f),
-        (SfxId.UiClick, "sfx_ui_click", 0.55f)
+        (SfxId.UiClick, "sfx_ui_click", 0.55f),
+        (SfxId.Dash, "sfx_dash", 0.8f),
+        (SfxId.MeleeSwing, "sfx_melee_swing", 0.75f),
+        (SfxId.MeleeHit, "sfx_melee_hit", 0.85f),
+        (SfxId.Heal, "sfx_heal", 0.8f),
+        (SfxId.EnemyShoot, "sfx_enemy_shoot", 0.7f),
+        (SfxId.EnemySlam, "sfx_enemy_slam", 0.95f),
+        (SfxId.EnemyCharge, "sfx_enemy_charge", 0.75f),
+        (SfxId.Victory, "sfx_victory", 0.9f)
     };
 
     [MenuItem("Tools/Stage9/Setup Audio & Window")]
@@ -92,7 +100,8 @@ public static class Stage9Setup
     // 音效库与武器配置
     // ------------------------------------------------------------------
 
-    private static AudioLibrary EnsureAudioLibrary()
+    /// <summary>依据 SfxTable 生成/刷新 AudioLibrary（Stage10Setup 复用同一入口）。</summary>
+    public static AudioLibrary EnsureAudioLibrary()
     {
         EnsureFolder(LibraryFolder);
 

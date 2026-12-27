@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66deaf58344a2d444ad70f97562f71a9, type: 3}
+  m_Name: Enemy_Spitter
+  m_EditorClassIdentifier: 
+  id: enemy_spitter
+  displayName: "\u6BD2\u56CA\u55B7\u5410\u8005"
+  prefab: {fileID: 0}
+  maxHealth: 28
+  moveSpeed: 1.5
+  attackDamage: 7
+  attackInterval: 1.1
+  attackRange: 0.9
+  tintColor: {r: 1, g: 1, b: 1, a: 1}
+  visualScale: 1
+  skill: {fileID: 11400000, guid: 29077095666a67144a87fa6af8b7ad65, type: 2}
+  dropTable: {fileID: 11400000, guid: c3f1e2fe9c3b5e84d8f36d9bb049df65, type: 2}

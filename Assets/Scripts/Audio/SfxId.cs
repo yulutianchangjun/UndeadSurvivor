@@ -68,6 +68,30 @@ namespace UndeadSurvivor.Audio
         TreasureOpen = 19,
 
         /// <summary>UI 按钮点击 / 打开关闭面板。</summary>
-        UiClick = 20
+        UiClick = 20,
+
+        /// <summary>双击方向键冲刺闪避。</summary>
+        Dash = 21,
+
+        /// <summary>近战挥击（未命中）。</summary>
+        MeleeSwing = 22,
+
+        /// <summary>近战命中敌人。</summary>
+        MeleeHit = 23,
+
+        /// <summary>治疗药水/回血。</summary>
+        Heal = 24,
+
+        /// <summary>远程敌人发射弹丸。</summary>
+        EnemyShoot = 25,
+
+        /// <summary>重甲怪震地重击。</summary>
+        EnemySlam = 26,
+
+        /// <summary>迅捷怪冲刺突进。</summary>
+        EnemyCharge = 27,
+
+        /// <summary>普通模式通关（胜利）。</summary>
+        Victory = 28
     }
 }

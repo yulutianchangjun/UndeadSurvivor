@@ -61,6 +61,14 @@ namespace UndeadSurvivor.Waves
         /// <summary>本波还没被击败的怪物总数 = 尚未生成 + 场上存活。</summary>
         public int RemainingEnemies => RemainingToSpawn + AliveCount;
 
+        /// <summary>本局是否为无尽模式（优先读取 GameManager 缓存的模式）。</summary>
+        public bool IsEndlessMode => gameManager != null
+            ? gameManager.IsEndlessMode
+            : GameSession.SelectedMode == GameMode.Endless;
+
+        /// <summary>普通模式的最终波次（无尽模式无意义；未配置时为 0）。</summary>
+        public int FinalWave => config != null ? config.NormalModeFinalWave : 0;
+
         /// <summary>本波开始生成时触发，参数为波次号。</summary>
         public event Action<int> OnWaveStarted;
 
@@ -306,8 +314,24 @@ namespace UndeadSurvivor.Waves
             SetPhase(WavePhase.Resting);
             RestTimeRemaining = config.RestDuration;
 
+            // 先广播完成事件：回血/无尽成长（ModeProgressionManager）、掉落自动吸附（DropManager）、音效等
+            // 都依赖这一时刻；胜利判定放在事件之后，保证最后一波也能正常结算。
             OnWaveCompleted?.Invoke(CurrentWave);
             GameEvents.RaiseWaveCompleted(CurrentWave);
+
+            // 普通模式：清空最终波次后不再进入休整，直接通关
+            bool normalVictory = !IsEndlessMode && CurrentWave >= config.NormalModeFinalWave;
+            if (normalVictory)
+            {
+                _flowActive = false;
+                RestTimeRemaining = 0f;
+                if (gameManager != null)
+                {
+                    gameManager.RequestState(GameState.Victory);
+                }
+
+                return;
+            }
 
             // 让全局流程进入休整（商店只在 Resting 可打开）
             if (gameManager != null && gameManager.CurrentState == GameState.Playing)

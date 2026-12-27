@@ -29,8 +29,11 @@ namespace UndeadSurvivor.Audio
         [Header("Player")]
         [SerializeField] private CharacterHealth playerHealth;
         [SerializeField] private WeaponController weaponController;
+        [SerializeField] private MeleeController meleeController;
+        [SerializeField] private PlayerDash playerDash;
         [SerializeField] private PlayerPickupCollector pickupCollector;
         [SerializeField] private ExperienceManager experienceManager;
+        [SerializeField] private GameManager gameManager;
 
         [Header("Managers")]
         [SerializeField] private SpawnManager spawnManager;
@@ -57,6 +60,21 @@ namespace UndeadSurvivor.Audio
                 weaponController.OnFired += HandleWeaponFired;
                 weaponController.OnReloadStarted += HandleReloadStarted;
                 weaponController.OnDryFire += HandleDryFire;
+            }
+
+            if (meleeController != null)
+            {
+                meleeController.OnMeleePerformed += HandleMeleePerformed;
+            }
+
+            if (playerDash != null)
+            {
+                playerDash.OnDashStarted += HandleDashStarted;
+            }
+
+            if (gameManager != null)
+            {
+                gameManager.OnGameStateChanged += HandleGameStateChanged;
             }
 
             if (pickupCollector != null)
@@ -108,6 +126,21 @@ namespace UndeadSurvivor.Audio
                 weaponController.OnFired -= HandleWeaponFired;
                 weaponController.OnReloadStarted -= HandleReloadStarted;
                 weaponController.OnDryFire -= HandleDryFire;
+            }
+
+            if (meleeController != null)
+            {
+                meleeController.OnMeleePerformed -= HandleMeleePerformed;
+            }
+
+            if (playerDash != null)
+            {
+                playerDash.OnDashStarted -= HandleDashStarted;
+            }
+
+            if (gameManager != null)
+            {
+                gameManager.OnGameStateChanged -= HandleGameStateChanged;
             }
 
             if (pickupCollector != null)
@@ -180,6 +213,24 @@ namespace UndeadSurvivor.Audio
             AudioManager.PlaySfx(SfxId.DryFire);
         }
 
+        private void HandleMeleePerformed(int hitCount)
+        {
+            AudioManager.PlaySfx(hitCount > 0 ? SfxId.MeleeHit : SfxId.MeleeSwing);
+        }
+
+        private void HandleDashStarted(Vector2 direction)
+        {
+            AudioManager.PlaySfx(SfxId.Dash);
+        }
+
+        private void HandleGameStateChanged(GameState previousState, GameState newState)
+        {
+            if (newState == GameState.Victory)
+            {
+                AudioManager.PlaySfx(SfxId.Victory);
+            }
+        }
+
         private void HandlePickupCollected(PickupType type, int amount)
         {
             switch (type)
@@ -192,6 +243,9 @@ namespace UndeadSurvivor.Audio
                     break;
                 case PickupType.Ammo:
                     AudioManager.PlaySfx(SfxId.AmmoPickup);
+                    break;
+                case PickupType.Health:
+                    AudioManager.PlaySfx(SfxId.Heal);
                     break;
             }
         }
@@ -219,6 +273,21 @@ namespace UndeadSurvivor.Audio
                 enemyHealth.OnEnemyDamaged -= HandleEnemyDamaged;
                 enemyHealth.OnEnemyDamaged += HandleEnemyDamaged;
             }
+
+            var skillRunner = enemy.GetComponent<EnemySkillRunner>();
+            if (skillRunner != null)
+            {
+                skillRunner.OnSkillCast -= HandleEnemySkillCast;
+                skillRunner.OnSkillCast += HandleEnemySkillCast;
+            }
+        }
+
+        private void HandleEnemySkillCast(SfxId sfx)
+        {
+            if (sfx != SfxId.None)
+            {
+                AudioManager.PlaySfx(sfx);
+            }
         }
 
         private void HandleEnemyDamaged(EnemyHealth enemy)
@@ -241,6 +310,12 @@ namespace UndeadSurvivor.Audio
                 {
                     enemyHealth.OnEnemyDamaged -= HandleEnemyDamaged;
                 }
+
+                var skillRunner = enemyObject.GetComponent<EnemySkillRunner>();
+                if (skillRunner != null)
+                {
+                    skillRunner.OnSkillCast -= HandleEnemySkillCast;
+                }
             }
 
             AudioManager.PlaySfx(SfxId.EnemyDie);
@@ -255,6 +330,15 @@ namespace UndeadSurvivor.Audio
                 if (enemies[i] != null)
                 {
                     enemies[i].OnEnemyDamaged -= HandleEnemyDamaged;
+                }
+            }
+
+            EnemySkillRunner[] skillRunners = FindObjectsOfType<EnemySkillRunner>(includeInactive: true);
+            for (int i = 0; i < skillRunners.Length; i++)
+            {
+                if (skillRunners[i] != null)
+                {
+                    skillRunners[i].OnSkillCast -= HandleEnemySkillCast;
                 }
             }
         }

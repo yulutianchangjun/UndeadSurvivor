@@ -300,6 +300,74 @@ def sfx_treasure_open():
     return b
 
 
+def sfx_dash():
+    b = make_buffer(0.24)
+    add_noise(b, 0.0, 0.22, 0.45, decay=0.06, smooth=0.25, seed=81)
+    add_osc(b, 0.0, 0.2, 320, 980, "sine", 0.32, decay=0.09)
+    add_osc(b, 0.0, 0.16, 640, 1400, "tri", 0.16, decay=0.06)
+    return b
+
+
+def sfx_melee_swing():
+    b = make_buffer(0.17)
+    add_noise(b, 0.0, 0.15, 0.5, decay=0.045, smooth=0.22, seed=82)
+    add_osc(b, 0.0, 0.14, 540, 180, "saw", 0.22, decay=0.05)
+    return b
+
+
+def sfx_melee_hit():
+    b = make_buffer(0.16)
+    add_osc(b, 0.0, 0.14, 190, 70, "pulse", 0.5, decay=0.05, duty=0.35)
+    add_noise(b, 0.0, 0.06, 0.4, decay=0.02, smooth=0.5, seed=83)
+    add_osc(b, 0.0, 0.12, 90, 48, "sine", 0.4, decay=0.07)
+    return b
+
+
+def sfx_heal():
+    b = make_buffer(0.5)
+    for i, f in enumerate([523, 659, 784, 1047]):
+        add_osc(b, i * 0.075, 0.26, f, None, "sine", 0.36, decay=0.16)
+        add_osc(b, i * 0.075, 0.14, f, None, "pulse", 0.12, decay=0.08, duty=0.35)
+    add_noise(b, 0.05, 0.35, 0.05, decay=0.16, smooth=0.08, seed=84)
+    return b
+
+
+def sfx_enemy_shoot():
+    b = make_buffer(0.22)
+    add_osc(b, 0.0, 0.2, 420, 130, "saw", 0.4, decay=0.07)
+    add_noise(b, 0.0, 0.1, 0.3, decay=0.03, smooth=0.45, seed=85)
+    add_osc(b, 0.0, 0.18, 140, 60, "sine", 0.35, decay=0.08)
+    return b
+
+
+def sfx_enemy_slam():
+    b = make_buffer(0.55)
+    add_osc(b, 0.0, 0.5, 110, 38, "sine", 0.75, decay=0.16)
+    add_osc(b, 0.0, 0.3, 160, 50, "pulse", 0.4, decay=0.1, duty=0.4)
+    add_noise(b, 0.0, 0.45, 0.55, decay=0.12, smooth=0.12, seed=86)
+    add_osc(b, 0.02, 0.25, 70, 35, "saw", 0.3, decay=0.12)
+    return b
+
+
+def sfx_enemy_charge():
+    b = make_buffer(0.32)
+    add_osc(b, 0.0, 0.3, 130, 440, "saw", 0.4, decay=0.18)
+    add_noise(b, 0.0, 0.28, 0.32, decay=0.12, smooth=0.3, seed=87)
+    return b
+
+
+def sfx_victory():
+    b = make_buffer(1.15)
+    melody = [(0.0, 523), (0.14, 659), (0.28, 784), (0.42, 1047), (0.62, 1319)]
+    for start, f in melody:
+        add_osc(b, start, 0.34, f, None, "pulse", 0.34, decay=0.14, duty=0.4)
+        add_osc(b, start, 0.38, f, None, "sine", 0.24, decay=0.2)
+        add_osc(b, start, 0.38, f * 0.5, None, "tri", 0.16, decay=0.22)
+    for f in [523, 659, 784, 1047, 1319]:
+        add_osc(b, 0.62, 0.52, f, None, "sine", 0.12, decay=0.34)
+    return b
+
+
 # 文件名 → 生成函数（与 SfxId 一一对应；文件顺序不重要）
 SOUNDS = [
     ("sfx_pistol.wav", sfx_pistol),
@@ -322,6 +390,14 @@ SOUNDS = [
     ("sfx_treasure_drop.wav", sfx_treasure_drop),
     ("sfx_treasure_open.wav", sfx_treasure_open),
     ("sfx_ui_click.wav", sfx_ui_click),
+    ("sfx_dash.wav", sfx_dash),
+    ("sfx_melee_swing.wav", sfx_melee_swing),
+    ("sfx_melee_hit.wav", sfx_melee_hit),
+    ("sfx_heal.wav", sfx_heal),
+    ("sfx_enemy_shoot.wav", sfx_enemy_shoot),
+    ("sfx_enemy_slam.wav", sfx_enemy_slam),
+    ("sfx_enemy_charge.wav", sfx_enemy_charge),
+    ("sfx_victory.wav", sfx_victory),
 ]
 
 

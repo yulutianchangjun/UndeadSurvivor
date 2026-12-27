@@ -57,7 +57,8 @@ namespace UndeadSurvivor.Core
                         || to == GameState.LevelUp
                         || to == GameState.Resting
                         || to == GameState.GameOver
-                        || to == GameState.Treasure;
+                        || to == GameState.Treasure
+                        || to == GameState.Victory;
 
                 case GameState.Paused:
                     return to == GameState.Playing
@@ -68,7 +69,8 @@ namespace UndeadSurvivor.Core
                         || to == GameState.Shopping
                         || to == GameState.LevelUp
                         || to == GameState.GameOver
-                        || to == GameState.Treasure;
+                        || to == GameState.Treasure
+                        || to == GameState.Victory;
 
                 case GameState.LevelUp:
                     return to == GameState.Playing
@@ -82,6 +84,10 @@ namespace UndeadSurvivor.Core
                     return to == GameState.Resting;
 
                 case GameState.GameOver:
+                    return to == GameState.Playing
+                        || to == GameState.MainMenu;
+
+                case GameState.Victory:
                     return to == GameState.Playing
                         || to == GameState.MainMenu;
 

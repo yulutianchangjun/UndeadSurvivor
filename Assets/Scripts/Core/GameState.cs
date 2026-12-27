@@ -31,6 +31,11 @@ namespace UndeadSurvivor.Core
         /// 阶段六：宝箱奖励界面打开中。时间停止、玩家不可操作，
         /// 玩家确认领取随机奖励后回到打开宝箱前的状态（Playing 或 Resting）。
         /// </summary>
-        Treasure
+        Treasure,
+
+        /// <summary>
+        /// 普通模式通关：清空最终波次后进入，时间停止、等待重开或返回主菜单（结算面板与 GameOver 共用）。
+        /// </summary>
+        Victory
     }
 }

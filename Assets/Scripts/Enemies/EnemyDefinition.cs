@@ -26,6 +26,17 @@ namespace UndeadSurvivor.Enemies
         [SerializeField, Min(0.05f)] private float attackInterval = 1f;
         [SerializeField, Min(0.1f)] private float attackRange = 0.9f;
 
+        [Header("Visual Differentiation (Placeholder)")]
+        [Tooltip("贴图色调（复用同一套敌人素材，用色偏区分新怪物；白色 = 原色）。")]
+        [SerializeField] private Color tintColor = Color.white;
+
+        [Tooltip("视觉缩放（复用同一套敌人素材，用大小区分体型；1 = 原始大小）。")]
+        [SerializeField, Min(0.1f)] private float visualScale = 1f;
+
+        [Header("Skill")]
+        [Tooltip("敌人技能配置（为空表示只会普通近战追击）；由 EnemySkillRunner 按冷却/前摇执行。")]
+        [SerializeField] private EnemySkillDefinition skill;
+
         [Header("Rewards")]
         [Tooltip("死亡时使用的掉落表（由 DropManager 读取）；为空表示不掉落。")]
         [SerializeField] private DropTable dropTable;
@@ -53,6 +64,15 @@ namespace UndeadSurvivor.Enemies
 
         /// <summary>可发起攻击的距离（单位）。</summary>
         public float AttackRange => attackRange;
+
+        /// <summary>视觉色调（占位差异化；旧资产未序列化该字段时 alpha 为 0，由 EnemyController 回退白色）。</summary>
+        public Color TintColor => tintColor;
+
+        /// <summary>视觉缩放（占位差异化；旧资产未序列化时为 0，由 EnemyController 回退 1）。</summary>
+        public float VisualScale => visualScale;
+
+        /// <summary>敌人技能配置（可为 null）。</summary>
+        public EnemySkillDefinition Skill => skill;
 
         /// <summary>死亡掉落表（可为 null）。</summary>
         public DropTable DropTable => dropTable;

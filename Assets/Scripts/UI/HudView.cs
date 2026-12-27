@@ -60,6 +60,7 @@ namespace UndeadSurvivor.UI
         private int _lastWeaponCount = -1;
         private bool _lastReloading;
         private bool _lastHadWeapon;
+        private string _modePrefix = string.Empty;
 
         private void Awake()
         {
@@ -93,6 +94,11 @@ namespace UndeadSurvivor.UI
 
         private void Start()
         {
+            // 模式在进入场景时就已固定（GameManager.Awake 从 GameSession 读取）
+            _modePrefix = gameManager != null
+                ? (gameManager.IsEndlessMode ? "【无尽】" : "【普通】")
+                : string.Empty;
+
             // 在全部 Awake 完成后再做一次初始刷新（场景加载首帧不会漏掉初始值）
             if (health != null)
             {
@@ -224,17 +230,23 @@ namespace UndeadSurvivor.UI
 
             if (wave <= 0)
             {
-                waveText.text = "准备迎战…";
+                waveText.text = $"{_modePrefix}准备迎战…";
                 return;
             }
 
             if (phase == WavePhase.Resting)
             {
-                waveText.text = $"第 {wave} 波完成  ·  休整 {waveManager.RestTimeRemaining:0.0}s 后进入第 {wave + 1} 波";
+                waveText.text = $"{_modePrefix}第 {wave} 波完成  ·  休整 {waveManager.RestTimeRemaining:0.0}s 后进入第 {wave + 1} 波";
                 return;
             }
 
-            waveText.text = $"第 {wave} 波  ·  剩余敌人 {remaining}  ·  {PhaseLabel(phase)}";
+            string waveLabel = _modePrefix + $"第 {wave} 波";
+            if (!string.IsNullOrEmpty(_modePrefix) && _modePrefix == "【普通】" && waveManager.FinalWave > 0)
+            {
+                waveLabel += $"  ({wave}/{waveManager.FinalWave})";
+            }
+
+            waveText.text = $"{waveLabel}  ·  剩余敌人 {remaining}  ·  {PhaseLabel(phase)}";
         }
 
         private void UpdateWeapon(bool force)

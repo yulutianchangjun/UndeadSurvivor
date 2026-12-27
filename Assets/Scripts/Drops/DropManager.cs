@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UndeadSurvivor.Core;
 using UndeadSurvivor.Enemies;
 using UndeadSurvivor.Pooling;
+using UndeadSurvivor.Waves;
 
 namespace UndeadSurvivor.Drops
 {
@@ -20,10 +22,15 @@ namespace UndeadSurvivor.Drops
         [SerializeField] private Transform pickupTarget;
         [SerializeField] private PlayerPickupCollector pickupCollector;
 
+        [Header("Wave End Auto Collect")]
+        [Tooltip("波次清空时通知掉落物自动飞向玩家；新生成的最后一只怪的掉落物也会自动吸附。")]
+        [SerializeField] private WaveManager waveManager;
+
         [Header("Pickup Prefabs")]
         [SerializeField] private GameObject coinPrefab;
         [SerializeField] private GameObject experiencePrefab;
         [SerializeField] private GameObject ammoPrefab;
+        [SerializeField] private GameObject healthPrefab;
 
         [Header("Random")]
         [Tooltip("0 表示每次运行使用时间种子；非 0 用于复现问题。")]
@@ -33,6 +40,11 @@ namespace UndeadSurvivor.Drops
         [SerializeField, Min(0f)] private float dropScatterRadius = 0.35f;
 
         private System.Random _random;
+        private readonly List<Pickup> _spawnedPickups = new List<Pickup>();
+        private bool _autoCollectEnabled;
+
+        /// <summary>当前是否处于波次清空后的自动吸附窗口（测试/调试用）。</summary>
+        public bool AutoCollectEnabled => _autoCollectEnabled;
 
         private void Awake()
         {
@@ -42,11 +54,68 @@ namespace UndeadSurvivor.Drops
         private void OnEnable()
         {
             GameEvents.EnemyDied += HandleEnemyDied;
+            if (waveManager != null)
+            {
+                waveManager.OnWaveCompleted += HandleWaveCompleted;
+                waveManager.OnWaveStarted += HandleWaveStarted;
+            }
         }
 
         private void OnDisable()
         {
             GameEvents.EnemyDied -= HandleEnemyDied;
+            if (waveManager != null)
+            {
+                waveManager.OnWaveCompleted -= HandleWaveCompleted;
+                waveManager.OnWaveStarted -= HandleWaveStarted;
+            }
+        }
+
+        /// <summary>波次清空：标记自动吸附，并让场上残留掉落物立即飞向玩家。</summary>
+        private void HandleWaveCompleted(int wave)
+        {
+            _autoCollectEnabled = true;
+            AutoCollectAllPickups();
+        }
+
+        /// <summary>新一波开始：关闭自动吸附窗口（新掉落物恢复普通磁吸规则）。</summary>
+        private void HandleWaveStarted(int wave)
+        {
+            _autoCollectEnabled = false;
+        }
+
+        /// <summary>
+        /// 让当前场上所有非宝箱拾取物进入自动吸附状态（可重复调用，已吸附的不会重复处理）。
+        /// 波次清空时自动调用；测试也可直接调用验证。
+        /// </summary>
+        /// <returns>本次新开始自动吸附的拾取物数量。</returns>
+        public int AutoCollectAllPickups()
+        {
+            int started = 0;
+            for (int i = _spawnedPickups.Count - 1; i >= 0; i--)
+            {
+                Pickup pickup = _spawnedPickups[i];
+                if (pickup == null)
+                {
+                    _spawnedPickups.RemoveAt(i);
+                    continue;
+                }
+
+                if (!pickup.gameObject.activeSelf)
+                {
+                    continue;
+                }
+
+                if (pickup.Type == PickupType.TreasureChest || pickup.IsAutoCollecting)
+                {
+                    continue;
+                }
+
+                pickup.BeginAutoCollect();
+                started++;
+            }
+
+            return started;
         }
 
         /// <summary>敌人死亡事件处理：读取其配置的 DropTable 并掷掉落。</summary>
@@ -140,6 +209,13 @@ namespace UndeadSurvivor.Drops
             }
 
             pickup.Launch(amount, pickupTarget, pickupCollector);
+            if (_autoCollectEnabled && type != PickupType.TreasureChest)
+            {
+                // 波次清空的那一帧生成的掉落物（最后一只怪的掉落）也立即自动吸附
+                pickup.BeginAutoCollect();
+            }
+
+            _spawnedPickups.Add(pickup);
             return pickup;
         }
 
@@ -153,6 +229,8 @@ namespace UndeadSurvivor.Drops
                     return experiencePrefab;
                 case PickupType.Ammo:
                     return ammoPrefab;
+                case PickupType.Health:
+                    return healthPrefab;
                 default:
                     return null;
             }

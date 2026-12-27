@@ -22,6 +22,7 @@ namespace UndeadSurvivor.Enemies
         [SerializeField] private CharacterHealth health;
         [SerializeField] private CharacterStateController stateController;
         [SerializeField] private CharacterAnimation characterAnimation;
+        [SerializeField] private EnemySkillRunner skillRunner;
 
         [Header("Death")]
         [Tooltip("死亡动画播放后延迟回收进对象池的时间（秒）。")]
@@ -51,6 +52,7 @@ namespace UndeadSurvivor.Enemies
             if (stats == null) stats = GetComponent<EnemyStats>();
             if (movement == null) movement = GetComponent<EnemyMovement>();
             if (attack == null) attack = GetComponent<EnemyAttack>();
+            if (skillRunner == null) skillRunner = GetComponent<EnemySkillRunner>();
         }
 
         private void OnEnable()
@@ -95,7 +97,7 @@ namespace UndeadSurvivor.Enemies
         /// <param name="target">追击目标（玩家 Transform），可为 null（用于纯测试）。</param>
         /// <param name="wave">当前波次（从 1 开始），用于成长计算。</param>
         /// <param name="scaling">波次成长配置；为 null 时使用基础属性。</param>
-        public void Initialize(EnemyDefinition definition, Transform target, int wave, WaveScalingConfig scaling)
+        public void Initialize(EnemyDefinition definition, Transform target, int wave, WaveScalingConfig scaling, bool uncapped = false)
         {
             Definition = definition;
             _target = target;
@@ -110,7 +112,7 @@ namespace UndeadSurvivor.Enemies
 
             if (stats != null)
             {
-                stats.Apply(definition, wave, scaling);
+                stats.Apply(definition, wave, scaling, uncapped);
             }
 
             if (health != null)
@@ -131,6 +133,21 @@ namespace UndeadSurvivor.Enemies
             if (characterAnimation != null)
             {
                 characterAnimation.ResetVisual();
+
+                // 占位差异化：同一套敌人素材通过色调 + 缩放区分普通/迅捷/重甲/远程（旧资产缺字段时回退白/1）
+                Color tint = definition != null ? definition.TintColor : Color.white;
+                if (tint.a <= 0.001f)
+                {
+                    tint = Color.white;
+                }
+
+                float visualScale = definition != null && definition.VisualScale > 0.01f ? definition.VisualScale : 1f;
+                characterAnimation.SetLook(tint, visualScale);
+            }
+
+            if (skillRunner != null)
+            {
+                skillRunner.Initialize(definition != null ? definition.Skill : null, this);
             }
 
             if (movement != null)
@@ -183,6 +200,19 @@ namespace UndeadSurvivor.Enemies
                 characterAnimation.SetFacing(toTarget.x);
             }
 
+            // 技能：前摇中停下蓄力；否则按冷却与距离自动触发（冲刺/远程弹/震地）
+            if (skillRunner != null)
+            {
+                var skillContext = new EnemySkillContext(this, stats, movement, _target, _targetHealth, toTarget, distance);
+                skillRunner.Tick(skillContext, Time.deltaTime);
+                if (skillRunner.IsCasting)
+                {
+                    if (movement != null) movement.Stop();
+                    if (stateController != null) stateController.TryChangeState(CharacterState.Attack);
+                    return;
+                }
+            }
+
             if (distance <= stats.AttackRange)
             {
                 // 进入攻击距离：停下并进入 Attack 状态；冷却未好时 TryAttack 返回 false 但不影响站桩
@@ -202,6 +232,11 @@ namespace UndeadSurvivor.Enemies
             _initialized = false;
             _deathTimer = -1f;
 
+            if (skillRunner != null)
+            {
+                skillRunner.Cancel();
+            }
+
             if (movement != null)
             {
                 movement.Stop();
@@ -218,6 +253,11 @@ namespace UndeadSurvivor.Enemies
 
         private void HandleDied()
         {
+            if (skillRunner != null)
+            {
+                skillRunner.Cancel();
+            }
+
             if (movement != null)
             {
                 movement.Stop();

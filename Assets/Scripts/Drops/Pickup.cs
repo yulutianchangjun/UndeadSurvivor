@@ -24,15 +24,23 @@ namespace UndeadSurvivor.Drops
         [Header("Lifetime")]
         [SerializeField, Min(0.1f)] private float maxLifetime = 25f;
 
+        [Header("Wave Clear Auto Collect")]
+        [Tooltip("波次结束时自动吸附飞向玩家的速度（忽略磁吸半径，直接追向玩家）。")]
+        [SerializeField, Min(1f)] private float autoCollectSpeed = 18f;
+
         /// <summary>本掉落物的类型（由预制体决定）。</summary>
         public PickupType Type => type;
 
         /// <summary>本掉落物携带的数量（由 DropManager 在生成时写入）。</summary>
         public int Amount { get; private set; }
 
+        /// <summary>当前是否处于「波次结束自动吸附」状态（测试/调试用）。</summary>
+        public bool IsAutoCollecting => _autoCollect;
+
         private Transform _target;
         private PlayerPickupCollector _collector;
         private float _lifeRemaining;
+        private bool _autoCollect;
 
         /// <summary>
         /// 由 DropManager 在从对象池取出后调用，写入数量和拾取目标。
@@ -43,6 +51,22 @@ namespace UndeadSurvivor.Drops
             _target = target;
             _collector = collector;
             _lifeRemaining = maxLifetime;
+            _autoCollect = false;
+        }
+
+        /// <summary>
+        /// 进入「自动吸附」状态：不再受 magnetRadius 限制，直接以 autoCollectSpeed 飞向玩家。
+        /// 波次结束时由 DropManager 调用；宝箱（TreasureChest）不走自动吸附（需要玩家亲自走近开启）。
+        /// 自动吸附途中如奖励无法领取（例如满血/备弹已满），拾取物直接回收而非停在原地。
+        /// </summary>
+        public void BeginAutoCollect()
+        {
+            if (type == PickupType.TreasureChest)
+            {
+                return;
+            }
+
+            _autoCollect = true;
         }
 
         public override void OnDespawn()
@@ -50,6 +74,7 @@ namespace UndeadSurvivor.Drops
             Amount = 0;
             _target = null;
             _collector = null;
+            _autoCollect = false;
         }
 
         private void Update()
@@ -78,15 +103,20 @@ namespace UndeadSurvivor.Drops
 
             if (distance <= collectRadius)
             {
-                if (_collector.Collect(this))
+                if (_collector.Collect(this) || _autoCollect)
                 {
+                    // 自动吸附时若奖励无法领取（满血/备弹已满等）也回收，避免残留在场上
                     Despawn();
                 }
 
                 return;
             }
 
-            if (distance <= magnetRadius)
+            if (_autoCollect)
+            {
+                transform.position = Vector3.MoveTowards(transform.position, targetPosition, Mathf.Max(1f, autoCollectSpeed) * deltaTime);
+            }
+            else if (distance <= magnetRadius)
             {
                 transform.position = Vector3.MoveTowards(transform.position, targetPosition, magnetSpeed * deltaTime);
             }

@@ -24,6 +24,7 @@ namespace UndeadSurvivor.UI
         [SerializeField] private HudView hud;
         [SerializeField] private ShopManager shopManager;
         [SerializeField] private WaveManager waveManager;
+        [SerializeField] private ModeProgressionManager modeProgression;
 
         [Header("Panels")]
         [SerializeField] private GameObject levelUpPanel;
@@ -77,6 +78,7 @@ namespace UndeadSurvivor.UI
             if (gameManager != null) gameManager.OnGameStateChanged += HandleGameStateChanged;
             if (shopManager != null) shopManager.OnPurchaseCompleted += HandlePurchaseCompleted;
             if (waveManager != null) waveManager.OnWaveStarted += HandleWaveStarted;
+            if (modeProgression != null) modeProgression.OnWaveRecovered += HandleWaveRecovered;
         }
 
         private void OnDisable()
@@ -84,6 +86,7 @@ namespace UndeadSurvivor.UI
             if (gameManager != null) gameManager.OnGameStateChanged -= HandleGameStateChanged;
             if (shopManager != null) shopManager.OnPurchaseCompleted -= HandlePurchaseCompleted;
             if (waveManager != null) waveManager.OnWaveStarted -= HandleWaveStarted;
+            if (modeProgression != null) modeProgression.OnWaveRecovered -= HandleWaveRecovered;
         }
 
         private void Start()
@@ -123,7 +126,8 @@ namespace UndeadSurvivor.UI
             SetPanelActive(shopPanel, state == GameState.Shopping);
             SetPanelActive(treasurePanel, state == GameState.Treasure);
             SetPanelActive(pausePanel, state == GameState.Paused);
-            SetPanelActive(gameOverPanel, state == GameState.GameOver);
+            // 胜利与失败共用结算面板（GameOverPanel 根据当前 GameState 切换标题/文案）
+            SetPanelActive(gameOverPanel, state == GameState.GameOver || state == GameState.Victory);
 
             if (hud != null)
             {
@@ -147,6 +151,19 @@ namespace UndeadSurvivor.UI
         private void HandleWaveStarted(int wave)
         {
             ShowToast($"第 {wave} 波来袭！", ToastKind.Info);
+        }
+
+        private void HandleWaveRecovered(int wave, int healed, bool endlessGrowth)
+        {
+            string message = healed > 0
+                ? $"第 {wave} 波清空！回复 {healed} 点生命"
+                : $"第 {wave} 波清空！";
+            if (endlessGrowth)
+            {
+                message += " · 无尽成长 +1 层";
+            }
+
+            ShowToast(message, ToastKind.Success);
         }
 
         private void ShowToast(string message, ToastKind kind)

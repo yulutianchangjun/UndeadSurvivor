@@ -26,6 +26,7 @@ namespace UndeadSurvivor.Shop
         [SerializeField] private WeaponInventory weaponInventory;
         [SerializeField] private UpgradeManager upgradeManager;
         [SerializeField] private CharacterStats characterStats;
+        [SerializeField] private CharacterHealth characterHealth;
 
         private static readonly IReadOnlyList<ShopItemDefinition> EmptyItems = new List<ShopItemDefinition>();
         private ShopContext _context;
@@ -76,7 +77,7 @@ namespace UndeadSurvivor.Shop
             {
                 if (_context == null)
                 {
-                    _context = new ShopContext(weaponInventory, upgradeManager, characterStats);
+                    _context = new ShopContext(weaponInventory, upgradeManager, characterStats, characterHealth);
                 }
 
                 return _context;

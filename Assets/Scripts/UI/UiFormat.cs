@@ -16,6 +16,8 @@ namespace UndeadSurvivor.UI
                     return "弹药";
                 case ShopItemCategory.Upgrade:
                     return "增幅";
+                case ShopItemCategory.Heal:
+                    return "治疗";
                 default:
                     return "商品";
             }

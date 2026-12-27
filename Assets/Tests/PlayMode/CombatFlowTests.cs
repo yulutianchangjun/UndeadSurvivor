@@ -158,6 +158,8 @@ namespace UndeadSurvivor.Tests.PlayMode
             var go = Track(new GameObject("DummyTarget"));
             go.transform.position = position;
             var health = go.AddComponent<CharacterHealth>();
+            // 阶段十起子弹按阵营过滤（玩家弹丸只命中带 EnemyHealth 的目标），dummy 需模拟真实敌人
+            go.AddComponent<EnemyHealth>();
             var collider = go.AddComponent<CircleCollider2D>();
             collider.radius = 0.35f;
             return health;

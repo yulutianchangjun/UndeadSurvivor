@@ -656,9 +656,9 @@ yield return new WaitForSeconds(context.Definition.BurstInterval);  // 受 timeS
 - **构建管线（Build Pipeline）**：`Assets/Editor/BuildScript.cs` 把「研发态工程」变成「发布态客户端」：应用推荐设置 → 校验场景顺序（`MainMenu` → `Game`）与配置（身份/图标/窗口模式/分辨率/后端）→ 清空输出目录 → `BuildPipeline.BuildPlayer` → 读取 `BuildReport` 判定成败 → Release 自动打 zip。入口分为 `BuildWindowsDevelopment`（含调试符号）与 `BuildWindowsRelease`（正式分发），`scripts/build-win64.ps1` 让 CI/命令行一条命令完成（等价于 Web 的 `npm run build`）。
 - **资源序列化（Asset Serialization）**：`Game.unity`、`Prefab`、`ScriptableObject` 都是 Unity 序列化资产，构建时被转换成 Player 可加载的数据；`.meta` 里的 GUID 决定引用关系（这就是为什么阶段七的「SO 必须一类一文件」会让资产在构建后为空）。`Assets/Editor/BuildScript.cs` 配置图标同样通过资产引用写入 `m_BuildTargetIcons`。
 - **平台兼容性（Platform Compatibility）**：同一份代码在 Windows 独立版用 Mono 后端、默认 1600×900 可缩放窗口（带标题栏、可最大化 + `F11` 全屏 + `CanvasScaler` Expand 自适应）；如果切 Android/WebGL，需要对应 Build Support 模块、输入方式（触屏/鼠标）与 UI 适配。当前只交付 Windows x86_64，其他平台仅作说明。
-- **发布验收**：构建不等于完成。`Assets/Scripts/Utilities/ReleaseSmokeRunner.cs` 让 Release `.exe` 在**没有 Unity 编辑器**的独立进程里自检 52 项（主菜单→场景→资源/SO→音效库/播放→窗口与 Canvas 配置→刷怪→暂停→升级→商店→宝箱→死亡），全部通过才退出码 0；这相当于在真实产物上跑一遍「可执行的交付规格」。它只由 `-smokeTest` 参数激活，不侵入正常玩法，是测试代码与发布流程结合的好例子。
+- **发布验收**：构建不等于完成。`Assets/Scripts/Utilities/ReleaseSmokeRunner.cs` 让 Release `.exe` 在**没有 Unity 编辑器**的独立进程里自检 58 项（主菜单→场景→资源/SO→音效库/播放→窗口与 Canvas 配置→刷怪→暂停→升级→商店→宝箱→死亡），全部通过才退出码 0；这相当于在真实产物上跑一遍「可执行的交付规格」。它只由 `-smokeTest` 参数激活，不侵入正常玩法，是测试代码与发布流程结合的好例子。
 
-> 建议动手顺序：先按 `BuildAndRelease.md` 跑一次 `scripts/build-win64.ps1 -Configuration Release`，再解压 `Build/Release/UndeadSurvivor_Win64_v1.0.zip` 到工程外双击运行，最后对照 8.2 的人工验收清单点一遍——你会直观看到「架构里的每个系统」在发布包里依然协作正常。
+> 建议动手顺序：先按 `BuildAndRelease.md` 跑一次 `scripts/build-win64.ps1 -Configuration Release`，再解压 `Build/Release/UndeadSurvivor_Win64_v1.1.zip` 到工程外双击运行，最后对照 8.2 的人工验收清单点一遍——你会直观看到「架构里的每个系统」在发布包里依然协作正常。
 
 
 ---
@@ -701,3 +701,17 @@ AudioLibrary（SO：SfxId → AudioClip + 条目音量，数据与代码分离�
 - **可测试性**：`AudioManager` 暴露 `PlayedCount / LastPlayedSfx`，`Play(SfxId)` 返回 bool；测试在真实场景中走真实玩法路径（受伤、`TryFire`、`TryReload`、`TryPurchase`、升级、真实生成的敌人受击/死亡），断言最后播放的 `SfxId`，而不是去检查扬声器输出。无声卡/无头环境也不报错。
 
 **自检题**：为什么 `PurchaseResult` 这类需要返回值的操作用方法而不是事件，而音效适合用事件？如果给 `AudioManager` 增加「音量设置」并持久化，应该把它放在哪一层、由谁保存？
+
+
+## 20. 阶段十：把「新玩法」放进既有架构，而不是改架构（2026-12-28）
+
+阶段十一次加入了双模式、回血、近战、冲刺、3 种新怪与技能、自动吸附与刷怪优化，但**没有推翻任何既有分层**，正好可以复盘架构设计的价值：
+
+- **数据与逻辑分离再次生效**：`GameModeConfig`、`MeleeDefinition`、4 个 `EnemyDefinition`、3 个 `EnemySkillDefinition` 都是 SO 配置；`ModeProgressionManager`、`MeleeController`、`EnemySkillRunner` 只写逻辑与运行时状态。调数值/换技能不用改代码，`Stage10Setup` 幂等重建资产接线。
+- **策略模式的第二次复用**：第 12 节讲过 `IFireStrategy`（枪械）；阶段十的 `EnemySkillDefinition` 子类是同一套路——抽象基类定流程（冷却/触发距离/前摇/施放音效），子类只写 `Execute`，Runner 管计时。区别是技能用 SO 资产而非纯 C# 类，因此能在 Inspector 里挂到敌人定义上，这正是 Unity 里「数据驱动的策略模式」。
+- **跨场景状态的最小解**：`GameSession` 是静态类而非 `DontDestroyOnLoad` 单例——只有一个值、没有事件和资源，就不需要 MonoBehaviour 生命周期；`GameManager.CurrentMode` 在 `Awake` 读一次缓存，避免测试中改静态值影响正在进行的对局。这是「单例/静态/DI 该怎么选」的具体案例。
+- **开闭原则的边界**：新增敌方弹丸需要 `Projectile` 增加阵营过滤（`_damageEnemies`），这是**修改**了已有类；代价是 3 个 PlayMode 测试的 dummy 目标必须补挂 `EnemyHealth` 才能命中。这说明「完全不改动旧代码」不现实，关键是改动集中在一个类、且测试能立刻暴露契约变化——本次修复选择让测试模拟真实敌人，而不是在生产代码里为测试开后门。
+- **事件驱动继续加而不改**：`OnSkillCast`、`OnWaveRecovered`、8 个新 `SfxId` 都只是「玩法广播 → 表现层订阅」，`GameSfxListener` 单向依赖玩法，玩法代码不引用 `AudioManager`。
+- **封顶与否是可配置策略**：`WaveScalingConfig.Scale*（..., bool uncapped = false）` 用默认参数保持旧调用不变，无尽模式显式传 true；`UpgradeManager.IsEndlessMode()` 同理。扩展时优先用「可选参数/新分支」而不是复制一套成长系统。
+
+> 动手练习：给「毒囊喷吐者」换一个技能（新建 `EnemySkillDefinition` 子类 + 资产 → 在 `Enemy_Spitter.asset` 里改 `skill` 引用），不改任何 C# 逻辑；再试着把 `GameModeConfig.endlessHealthPerWave` 调大，观察无尽模式数值曲线变化。

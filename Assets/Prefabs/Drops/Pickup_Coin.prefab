@@ -102,3 +102,4 @@ MonoBehaviour:
   collectRadius: 0.55
   magnetSpeed: 6
   maxLifetime: 25
+  autoCollectSpeed: 18

@@ -27,6 +27,12 @@ namespace UndeadSurvivor.Core
         /// <summary>当前全局游戏状态。</summary>
         public GameState CurrentState { get; private set; }
 
+        /// <summary>本局模式（Awake 时从 GameSession 读取并固定，局内不随静态值变化）。</summary>
+        public GameMode CurrentMode { get; private set; } = GameMode.Normal;
+
+        /// <summary>本局是否为无尽模式。</summary>
+        public bool IsEndlessMode => CurrentMode == GameMode.Endless;
+
         /// <summary>状态变化事件：参数为 (旧状态, 新状态)。仅在状态真正变化时触发。</summary>
         public event Action<GameState, GameState> OnGameStateChanged;
 
@@ -41,6 +47,7 @@ namespace UndeadSurvivor.Core
             }
 
             Instance = this;
+            CurrentMode = GameSession.SelectedMode;
 
             // 初始化状态：不广播事件（此时其他组件尚未完成订阅），但必须保证 timeScale 与初始状态一致
             CurrentState = initialState;

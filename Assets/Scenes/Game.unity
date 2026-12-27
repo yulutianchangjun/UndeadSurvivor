@@ -635,7 +635,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 30, y: 18}
-  m_SizeDelta: {x: 1700, y: 34}
+  m_SizeDelta: {x: 1840, y: 34}
   m_Pivot: {x: 0, y: 0}
 --- !u!114 &221662775
 MonoBehaviour:
@@ -659,7 +659,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 21
+    m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -671,6 +671,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "WASD \u79FB\u52A8 \xB7 \u9F20\u6807\u7784\u51C6 / \u5DE6\u952E\u5C04\u51FB
+    \xB7 \u53F3\u952E/F \u8FD1\u6218 \xB7 \u53CC\u51FB\u65B9\u5411\u952E\u51B2\u523A(\u65E0\u654C)
     \xB7 R \u6362\u5F39 \xB7 Q / 1-3 \u5207\u67AA \xB7 B \u5546\u5E97\uFF08\u4F11\u6574\uFF09
     \xB7 F11 \u5168\u5C4F \xB7 Esc \u6682\u505C"
 --- !u!222 &221662776
@@ -841,8 +842,8 @@ MonoBehaviour:
       width: 30
       height: 16
     edgeInset: 0.6
-    minDistanceFromTarget: 4
-    maxAttempts: 8
+    minDistanceFromTarget: 7.5
+    maxAttempts: 24
   randomSeed: 0
 --- !u!4 &230134567
 Transform:
@@ -1692,9 +1693,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   pickupTarget: {fileID: 2956661225903536937}
   pickupCollector: {fileID: 2956661225903536939}
+  waveManager: {fileID: 679590860}
   coinPrefab: {fileID: 5587779931036737605, guid: 7bd4d535107aeee46bbe90c225dc857c, type: 3}
   experiencePrefab: {fileID: 3610294809086990247, guid: c0adfa9accb6965409b250368ddf76c4, type: 3}
   ammoPrefab: {fileID: 6624577480746683377, guid: c44330ab604d76641867c903b8af9a40, type: 3}
+  healthPrefab: {fileID: 8044953512091686239, guid: b89d9990d431c1e4184c3aaeb35f3b43, type: 3}
   randomSeed: 0
   dropScatterRadius: 0.35
 --- !u!4 &473310088
@@ -2271,6 +2274,7 @@ MonoBehaviour:
   weaponInventory: {fileID: 2956661225903536938}
   upgradeManager: {fileID: 939732319}
   characterStats: {fileID: 939732318}
+  characterHealth: {fileID: 0}
 --- !u!4 &760411194
 Transform:
   m_ObjectHideFlags: 0
@@ -2888,6 +2892,55 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1038549086}
   m_CullTransparentMesh: 1
+--- !u!1 &1104808622
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1104808624}
+  - component: {fileID: 1104808623}
+  m_Layer: 0
+  m_Name: ModeProgressionManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1104808623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1104808622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34444c4c089f0c7439fe40ee5cef8915, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  config: {fileID: 11400000, guid: 36281a8a6d77ca6478517660d8523532, type: 2}
+  waveManager: {fileID: 679590860}
+  characterStats: {fileID: 939732318}
+  playerHealth: {fileID: 2956661225903536936}
+  gameManager: {fileID: 1589022713}
+--- !u!4 &1104808624
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1104808622}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1161761899
 GameObject:
   m_ObjectHideFlags: 0
@@ -3481,6 +3534,21 @@ MonoBehaviour:
   - prefab: {fileID: 6592662622382877560, guid: 21c6876039cd8d24ca37496d5a04fca4, type: 3}
     prewarmCount: 2
     maxSize: 4
+  - prefab: {fileID: 5553003860329186435, guid: 7a82918c0143e3a4fb0f054c4c705f40, type: 3}
+    prewarmCount: 4
+    maxSize: 16
+  - prefab: {fileID: 7771189264385419234, guid: 221469aa0fc323443a0f5328862b3eff, type: 3}
+    prewarmCount: 4
+    maxSize: 16
+  - prefab: {fileID: 8474802490158181358, guid: 215bcbec5a273594395c8f356fb61357, type: 3}
+    prewarmCount: 2
+    maxSize: 12
+  - prefab: {fileID: 7737391267452090320, guid: be4855567f5c58b45acd2ef389b7fecb, type: 3}
+    prewarmCount: 16
+    maxSize: 64
+  - prefab: {fileID: 8044953512091686239, guid: b89d9990d431c1e4184c3aaeb35f3b43, type: 3}
+    prewarmCount: 8
+    maxSize: 32
 --- !u!4 &1325928096
 Transform:
   m_ObjectHideFlags: 0
@@ -3738,6 +3806,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gameManager: {fileID: 1589022713}
   waveManager: {fileID: 679590860}
+  titleText: {fileID: 2145609583}
   summaryText: {fileID: 266298425}
   restartButton: {fileID: 157779585}
   mainMenuButton: {fileID: 226473585}
@@ -9734,8 +9803,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerHealth: {fileID: 2956661225903536936}
   weaponController: {fileID: 160146228}
+  meleeController: {fileID: 1529841333}
+  playerDash: {fileID: 1529841332}
   pickupCollector: {fileID: 2956661225903536939}
   experienceManager: {fileID: 2956661225903536940}
+  gameManager: {fileID: 1589022713}
   spawnManager: {fileID: 230134566}
   waveManager: {fileID: 679590860}
   shopManager: {fileID: 760411193}
@@ -9835,6 +9907,28 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1495312354}
   m_CullTransparentMesh: 1
+--- !u!114 &1529841332 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2884864900619969266, guid: 992b26a899e91444fa9e742947a14cf6, type: 3}
+  m_PrefabInstance: {fileID: 2956661225903536935}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9deb071c21c403b44a8842e116e00079, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1529841333 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5499914732905026411, guid: 992b26a899e91444fa9e742947a14cf6, type: 3}
+  m_PrefabInstance: {fileID: 2956661225903536935}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f745bc04b213f6a47b6679062581182e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1566172750
 GameObject:
   m_ObjectHideFlags: 0
@@ -9868,6 +9962,7 @@ MonoBehaviour:
   hud: {fileID: 953404131}
   shopManager: {fileID: 760411193}
   waveManager: {fileID: 679590860}
+  modeProgression: {fileID: 1104808623}
   levelUpPanel: {fileID: 1234425742}
   shopPanel: {fileID: 1828124984}
   treasurePanel: {fileID: 1255454273}
@@ -9955,7 +10050,8 @@ MonoBehaviour:
   toggleFullscreenKey: 292
   defaultWindowWidth: 1600
   defaultWindowHeight: 900
-  clampOversizedWindowOnStart: 1
+  minComfortableWidth: 1280
+  minComfortableHeight: 720
 --- !u!1 &1623639132
 GameObject:
   m_ObjectHideFlags: 0
@@ -11771,3 +11867,4 @@ SceneRoots:
   - {fileID: 1566172752}
   - {fileID: 2012833907}
   - {fileID: 1492574007}
+  - {fileID: 1104808624}

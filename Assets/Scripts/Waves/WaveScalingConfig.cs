@@ -22,23 +22,27 @@ namespace UndeadSurvivor.Waves
         [Tooltip("移速成长上限（相对基础值的最大增幅，例如 0.5 表示最多 +50%）。")]
         [SerializeField, Min(0f)] private float moveSpeedGrowthCap = 0.5f;
 
-        /// <summary>按波次计算敌人生命值。</summary>
-        public int ScaleHealth(int baseHealth, int wave)
+        /// <summary>按波次计算敌人生命值（线性成长，本身无上限；uncapped 预留给未来可能的上限参数）。</summary>
+        public int ScaleHealth(int baseHealth, int wave, bool uncapped = false)
         {
             float factor = 1f + healthGrowthPerWave * StepsFromWaveOne(wave);
             return Mathf.Max(1, Mathf.RoundToInt(baseHealth * factor));
         }
 
-        /// <summary>按波次计算敌人攻击伤害。</summary>
-        public float ScaleDamage(float baseDamage, int wave)
+        /// <summary>按波次计算敌人攻击伤害（线性成长，本身无上限）。</summary>
+        public float ScaleDamage(float baseDamage, int wave, bool uncapped = false)
         {
             return baseDamage * (1f + damageGrowthPerWave * StepsFromWaveOne(wave));
         }
 
-        /// <summary>按波次计算敌人移动速度（受上限约束）。</summary>
-        public float ScaleMoveSpeed(float baseSpeed, int wave)
+        /// <summary>
+        /// 按波次计算敌人移动速度。
+        /// 普通模式受 moveSpeedGrowthCap 上限约束；无尽模式（uncapped = true）忽略上限，无限成长。
+        /// </summary>
+        public float ScaleMoveSpeed(float baseSpeed, int wave, bool uncapped = false)
         {
-            float growth = Mathf.Min(moveSpeedGrowthPerWave * StepsFromWaveOne(wave), moveSpeedGrowthCap);
+            float rawGrowth = moveSpeedGrowthPerWave * StepsFromWaveOne(wave);
+            float growth = uncapped ? rawGrowth : Mathf.Min(rawGrowth, moveSpeedGrowthCap);
             return baseSpeed * (1f + growth);
         }
 

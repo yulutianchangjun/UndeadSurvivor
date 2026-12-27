@@ -97,6 +97,25 @@ namespace UndeadSurvivor.Characters
         }
 
         /// <summary>
+        /// 设置外观（占位差异化：用色偏 + 缩放区分同素材的不同怪物；也可用于重置为白色/原始大小）。
+        /// 会同时更新内部 _baseColor，后续受击闪烁结束后恢复的是该色调而不是白色。
+        /// </summary>
+        /// <param name="tint">基础色调（alpha 固定为 1）。</param>
+        /// <param name="uniformScale">统一缩放（&lt;= 0 按 1 处理）。</param>
+        public void SetLook(Color tint, float uniformScale)
+        {
+            tint.a = 1f;
+            _baseColor = tint;
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = _baseColor;
+            }
+
+            float scale = uniformScale > 0.01f ? uniformScale : 1f;
+            transform.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        /// <summary>
         /// 对象池复用/重新出生时把视觉状态恢复到初始：恢复颜色、朝向，重置 Animator 到默认状态。
         /// </summary>
         public void ResetVisual()

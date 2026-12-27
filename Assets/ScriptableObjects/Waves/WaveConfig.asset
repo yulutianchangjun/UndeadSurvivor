@@ -17,9 +17,19 @@ MonoBehaviour:
   initialDelay: 1
   spawnInterval: 0.6
   restDuration: 8
+  normalModeFinalWave: 10
   specialWaveInterval: 5
   enableSpecialWaves: 1
   enemyPool:
   - enemy: {fileID: 11400000, guid: ae53aaff41af9414282b7e1baa93da52, type: 2}
     minWave: 1
     weight: 1
+  - enemy: {fileID: 11400000, guid: 1d8295f31d9ab674db15fc7c304bc8c2, type: 2}
+    minWave: 2
+    weight: 0.9
+  - enemy: {fileID: 11400000, guid: 7948c464e9274404081b6280fb5b9fc2, type: 2}
+    minWave: 3
+    weight: 0.7
+  - enemy: {fileID: 11400000, guid: 1be1cb2a07fea6844b1e7784815cf720, type: 2}
+    minWave: 4
+    weight: 0.55

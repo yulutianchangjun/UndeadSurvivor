@@ -35,6 +35,11 @@ namespace UndeadSurvivor.Characters
         /// <summary>死亡事件：仅触发一次。</summary>
         public event Action OnDied;
 
+        private float _invulnerableUntil;
+
+        /// <summary>当前是否处于无敌（冲刺/闪避等），无敌期间受到的任何伤害都会被忽略。</summary>
+        public bool IsInvulnerable => !IsDead && Time.time < _invulnerableUntil;
+
         private void Awake()
         {
             CurrentHealth = maxHealth;
@@ -46,7 +51,7 @@ namespace UndeadSurvivor.Characters
         /// </summary>
         public void TakeDamage(DamageInfo damage)
         {
-            if (IsDead || damage.Amount <= 0f)
+            if (IsDead || IsInvulnerable || damage.Amount <= 0f)
             {
                 return;
             }
@@ -59,12 +64,32 @@ namespace UndeadSurvivor.Characters
         /// <summary>受到固定数值的伤害。</summary>
         public void TakeDamage(int amount)
         {
-            if (IsDead || amount <= 0)
+            if (IsDead || IsInvulnerable || amount <= 0)
             {
                 return;
             }
 
             ApplyDamage(amount);
+        }
+
+        /// <summary>
+        /// 进入/延长无敌状态（例如冲刺闪避）。
+        /// 使用缩放时间 Time.time 计时：暂停/升级等界面期间自然冻结；重复调用取更晚的结束时刻。
+        /// </summary>
+        public void SetInvulnerable(float duration)
+        {
+            if (duration <= 0f || IsDead)
+            {
+                return;
+            }
+
+            _invulnerableUntil = Mathf.Max(_invulnerableUntil, Time.time + duration);
+        }
+
+        /// <summary>立即解除无敌。</summary>
+        public void ClearInvulnerability()
+        {
+            _invulnerableUntil = 0f;
         }
 
         /// <summary>恢复生命值，不会超过上限；死亡后无效。</summary>
@@ -128,6 +153,7 @@ namespace UndeadSurvivor.Characters
         public void ResetHealth()
         {
             IsDead = false;
+            _invulnerableUntil = 0f;
             CurrentHealth = maxHealth;
             OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
         }

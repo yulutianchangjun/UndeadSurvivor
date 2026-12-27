@@ -59,6 +59,10 @@ namespace UndeadSurvivor.Waves
         [SerializeField, Min(0.05f)] private float spawnInterval = 0.6f;
         [SerializeField, Min(0f)] private float restDuration = 8f;
 
+        [Header("Game Mode")]
+        [Tooltip("普通模式（Normal）的最终波次：清空该波后不再进入休整，而是判定通关（Victory）。无尽模式忽略此项。")]
+        [SerializeField, Min(1)] private int normalModeFinalWave = 10;
+
         [Header("Special Waves")]
         [Tooltip("每隔多少波触发一次特殊波次（默认每 5 波；阶段六宝箱使用）。")]
         [SerializeField, Min(1)] private int specialWaveInterval = 5;
@@ -75,6 +79,9 @@ namespace UndeadSurvivor.Waves
 
         /// <summary>每波结束后的休整时长（秒）。</summary>
         public float RestDuration => restDuration;
+
+        /// <summary>普通模式的最终波次（清空后通关）。</summary>
+        public int NormalModeFinalWave => normalModeFinalWave > 0 ? normalModeFinalWave : 10;
 
         /// <summary>特殊波次间隔（波）。</summary>
         public int SpecialWaveInterval => specialWaveInterval;

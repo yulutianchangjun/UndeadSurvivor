@@ -105,7 +105,9 @@ namespace UndeadSurvivor.Utilities
             Check(titleImage != null && titleImage.sprite != null, "主菜单标题 Sprite 资源已加载");
             Button startButton = FindComponent<Button>("StartButton");
             Button quitButton = FindComponent<Button>("QuitButton");
+            Button endlessButton = FindComponent<Button>("EndlessButton");
             Check(startButton != null && quitButton != null, "主菜单开始/退出按钮存在");
+            Check(endlessButton != null, "主菜单无尽模式按钮存在（普通/无尽双模式入口）");
             AudioManager menuAudio = FindComponent<AudioManager>("AudioManager");
             Check(menuAudio != null && menuAudio.Library != null, "主菜单 AudioManager / AudioLibrary 就绪");
             Check(FindObjectOfType<WindowModeController>() != null, "主菜单 WindowModeController 就绪（F11 全屏切换）");
@@ -132,11 +134,14 @@ namespace UndeadSurvivor.Utilities
             }
 
             Check(PoolManager.Instance != null && TreasureManager.Instance != null, "PoolManager / TreasureManager 场景实例就绪");
+            Check(gameManager.CurrentMode == GameMode.Normal && !gameManager.IsEndlessMode, "本局模式 = 普通模式（GameSession 跨场景传递）");
+            Check(FindObjectOfType<ModeProgressionManager>() != null, "ModeProgressionManager 就绪（每波回血 / 无尽成长）");
 
             // ---- 3.5 音效与窗口自适应 ----
             AudioManager audio = AudioManager.Instance;
             int gameAudioChecksBefore = audio != null ? audio.PlayedCount : 0;
-            Check(audio != null && audio.Library != null && audio.Library.Entries.Count == 20, "AudioManager 与 AudioLibrary（20 条音效映射）就绪");
+            int expectedSfxCount = Enum.GetValues(typeof(SfxId)).Length - 1;
+            Check(audio != null && audio.Library != null && audio.Library.Entries.Count == expectedSfxCount, $"AudioManager 与 AudioLibrary（{expectedSfxCount} 条音效映射）就绪");
             Check(FindObjectOfType<GameSfxListener>() != null, "GameSfxListener 已挂载（玩法事件→音效）");
             Check(FindObjectOfType<WindowModeController>() != null, "Game 场景 WindowModeController 就绪");
             Check(HasExpandCanvasScaler(), "Game Canvas 自适应缩放（ScaleWithScreenSize + Expand 1920×1080）");
@@ -154,8 +159,8 @@ namespace UndeadSurvivor.Utilities
 
             bool playOk = audio != null && audio.Play(SfxId.UiClick);
             Check(
-                mappedSfx == 20 && playOk && audio != null && audio.PlayedCount == gameAudioChecksBefore + 1 && audio.LastPlayedSfx == SfxId.UiClick,
-                "20 种音效片段全部可解析并成功播放（AudioClip 未在构建中丢失）");
+                mappedSfx == expectedSfxCount && playOk && audio != null && audio.PlayedCount == gameAudioChecksBefore + 1 && audio.LastPlayedSfx == SfxId.UiClick,
+                $"{expectedSfxCount} 种音效片段全部可解析并成功播放（AudioClip 未在构建中丢失）");
 
             // ---- 3. 玩家组件、资源与 SO 数据 ----
             GameObject player = GameObject.Find("Player");
@@ -179,6 +184,11 @@ namespace UndeadSurvivor.Utilities
                 inventory.ActiveWeapon.Definition.Id == "pistol" &&
                 inventory.ActiveWeapon.AmmoInMagazine == 10 && inventory.ActiveWeapon.ReserveAmmo == 80,
                 "武器配置（WeaponDefinition SO）加载：Pistol 10 发 / 备弹 80");
+            Check(
+                player.GetComponent<PlayerDash>() != null &&
+                player.GetComponent<MeleeController>() != null &&
+                player.GetComponent<WeaponVisual>() != null,
+                "玩家冲刺闪避 / 近战 / 手持武器贴图组件就绪");
             Wallet wallet = player.GetComponent<Wallet>();
             ExperienceManager experience = player.GetComponent<ExperienceManager>();
             UpgradeManager upgradeManager = player.GetComponent<UpgradeManager>();
@@ -187,7 +197,21 @@ namespace UndeadSurvivor.Utilities
             UIManager ui = FindComponent<UIManager>("UIManager");
             Check(ui != null && ui.Hud != null && ui.LevelUpPanelRoot != null && ui.ShopPanelRoot != null, "UIManager 与面板引用就绪");
             ShopManager shop = FindComponent<ShopManager>("ShopManager");
-            Check(shop != null && shop.Items.Count == 5, "商店目录（ShopCatalog SO）加载 5 件商品");
+            Check(shop != null && shop.Items.Count == 6, "商店目录（ShopCatalog SO）加载 6 件商品");
+            bool hasHealItem = false;
+            if (shop != null)
+            {
+                for (int i = 0; i < shop.Items.Count; i++)
+                {
+                    if (shop.Items[i] != null && shop.Items[i].Category == ShopItemCategory.Heal)
+                    {
+                        hasHealItem = true;
+                        break;
+                    }
+                }
+            }
+
+            Check(hasHealItem, "商店含治疗商品（回血手段）");
             if (wallet == null || experience == null || upgradeManager == null || ui == null || shop == null)
             {
                 Finish(1);
@@ -207,6 +231,7 @@ namespace UndeadSurvivor.Utilities
 
             Check(spawnedEnemies.Count > 0, "首波敌人生成（波次系统 + 对象池 + 刷怪）");
             Check(wave != null && wave.CurrentWave == 1, "波次推进到第 1 波");
+            Check(wave != null && !wave.IsEndlessMode && wave.FinalWave == 10, "普通模式终局波次 = 10（无尽模式不设上限）");
             Check(audio != null && audio.PlayedCount > gameAudioChecksBefore + 1, "玩法事件已驱动音效播放（首波 WaveStart 等）");
             if (spawnedEnemies.Count > 0)
             {
@@ -271,7 +296,7 @@ namespace UndeadSurvivor.Utilities
             Check(gameManager.RequestState(GameState.Resting) && gameManager.RequestState(GameState.Shopping), "休整期可进入 Shopping");
             yield return null;
             ShopPanel shopPanel = ui.ShopPanelRoot.GetComponent<ShopPanel>();
-            Check(ui.ShopPanelRoot.activeSelf && shopPanel != null && shopPanel.RowCount == 5, "商店面板显示并生成 5 行商品");
+            Check(ui.ShopPanelRoot.activeSelf && shopPanel != null && shopPanel.RowCount == 6, "商店面板显示并生成 6 行商品");
             PurchaseResult purchase = shop.TryPurchase(ammoItem);
             yield return null;
             Check(

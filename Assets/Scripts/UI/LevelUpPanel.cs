@@ -80,7 +80,7 @@ namespace UndeadSurvivor.UI
                 {
                     AudioManager.PlaySfx(SfxId.UiClick);
                     upgradeManager.SelectUpgrade(index);
-                });
+                }, upgradeManager.IsEndlessMode());
                 _cards.Add(card);
             }
         }

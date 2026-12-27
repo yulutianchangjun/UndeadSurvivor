@@ -25,3 +25,7 @@ MonoBehaviour:
     minAmount: 2
     maxAmount: 4
     chance: 0.25
+  - type: 4
+    minAmount: 8
+    maxAmount: 14
+    chance: 0.12

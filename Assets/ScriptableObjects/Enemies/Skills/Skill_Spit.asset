@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfde12b9cb676f549b63d2c367d2c767, type: 3}
+  m_Name: Skill_Spit
+  m_EditorClassIdentifier: 
+  cooldown: 2.4
+  triggerRange: 7.5
+  castTime: 0.35
+  castSfx: 25
+  projectilePrefab: {fileID: 7737391267452090320, guid: be4855567f5c58b45acd2ef389b7fecb, type: 3}
+  projectileCount: 1
+  spreadAngle: 0
+  projectileSpeed: 6.5
+  projectileRange: 9
+  hitRadius: 0.16
+  damageMultiplier: 0.7
+  minRange: 1.8

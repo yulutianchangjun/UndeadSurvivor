@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UndeadSurvivor.Core;
+using UndeadSurvivor.Enemies;
 using UndeadSurvivor.Pooling;
 
 namespace UndeadSurvivor.Combat
@@ -25,6 +26,7 @@ namespace UndeadSurvivor.Combat
         private float _hitRadius = 0.12f;
         private GameObject _owner;
         private bool _isCritical;
+        private bool _damageEnemies = true; // true=玩家子弹（只伤敌人），false=敌人弹丸（只伤玩家）
 
         /// <summary>
         /// 从对象池生成一枚已发射的子弹。
@@ -56,6 +58,59 @@ namespace UndeadSurvivor.Combat
             return projectile;
         }
 
+        /// <summary>
+        /// 生成一枚敌方弹丸（从对象池取指定预制体，只伤害玩家阵营，不会击中其它敌人）。
+        /// </summary>
+        public static Projectile SpawnHostile(
+            GameObject prefab,
+            Vector2 origin,
+            Vector2 direction,
+            float speed,
+            float range,
+            float damage,
+            float hitRadius,
+            GameObject owner)
+        {
+            if (prefab == null || PoolManager.Instance == null)
+            {
+                return null;
+            }
+
+            var projectile = PoolManager.Instance.Spawn<Projectile>(prefab, origin, Quaternion.identity);
+            if (projectile == null)
+            {
+                return null;
+            }
+
+            projectile.LaunchHostile(origin, direction, speed, range, damage, hitRadius, owner);
+            return projectile;
+        }
+
+        /// <summary>初始化敌方弹丸飞行参数。</summary>
+        public void LaunchHostile(
+            Vector2 origin,
+            Vector2 direction,
+            float speed,
+            float range,
+            float damage,
+            float hitRadius,
+            GameObject owner)
+        {
+            _direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.right;
+            _speed = Mathf.Max(0.1f, speed);
+            _damage = damage;
+            _remainingRange = Mathf.Max(0.1f, range);
+            _pierceRemaining = 0;
+            _hitRadius = Mathf.Max(0.01f, hitRadius);
+            _owner = owner;
+            _isCritical = false;
+            _damageEnemies = false;
+            _alreadyHit.Clear();
+
+            transform.position = origin;
+            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg);
+        }
+
         /// <summary>初始化飞行参数（由 Spawn 调用，或由测试直接调用）。</summary>
         public void Launch(WeaponDefinition definition, Vector2 origin, Vector2 direction, float damage, GameObject owner, bool isCritical = false)
         {
@@ -67,6 +122,7 @@ namespace UndeadSurvivor.Combat
             _hitRadius = definition.ProjectileHitRadius;
             _owner = owner;
             _isCritical = isCritical;
+            _damageEnemies = true;
             _alreadyHit.Clear();
 
             transform.position = origin;
@@ -81,6 +137,7 @@ namespace UndeadSurvivor.Combat
         public override void OnDespawn()
         {
             _owner = null;
+            _damageEnemies = true;
             _alreadyHit.Clear();
         }
 
@@ -116,6 +173,13 @@ namespace UndeadSurvivor.Combat
 
                     // 忽略开火者自身（玩家/敌人的碰撞体）
                     if (_owner != null && hitCollider.gameObject == _owner)
+                    {
+                        continue;
+                    }
+
+                    // 阵营过滤：玩家子弹只伤敌人（带 EnemyHealth），敌方弹丸只伤玩家（不带 EnemyHealth）
+                    bool targetIsEnemy = hitCollider.GetComponentInParent<EnemyHealth>() != null;
+                    if (targetIsEnemy != _damageEnemies)
                     {
                         continue;
                     }

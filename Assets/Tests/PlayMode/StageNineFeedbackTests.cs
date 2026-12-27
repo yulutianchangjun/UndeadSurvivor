@@ -85,7 +85,8 @@ namespace UndeadSurvivor.Tests.PlayMode
             AudioManager audio = AudioManager.Instance;
             Assert.IsNotNull(audio, "Game 场景应存在 AudioManager 实例");
             Assert.IsNotNull(audio.Library, "AudioManager 应引用 AudioLibrary");
-            Assert.AreEqual(20, audio.Library.Entries.Count, "音效库应包含 20 条映射（SfxId 除 None 外的全部值）");
+            int expectedSfx = Enum.GetValues(typeof(SfxId)).Length - 1;
+            Assert.AreEqual(expectedSfx, audio.Library.Entries.Count, "音效库应包含全部 SfxId（除 None 外）的映射");
 
             int played = 0;
             foreach (SfxId id in Enum.GetValues(typeof(SfxId)))
@@ -106,7 +107,7 @@ namespace UndeadSurvivor.Tests.PlayMode
                 played++;
             }
 
-            Assert.AreEqual(20, played, "应覆盖全部 20 种音效");
+            Assert.AreEqual(expectedSfx, played, "应覆盖全部音效");
 
             int countBeforeNone = audio.PlayedCount;
             Assert.IsFalse(audio.Play(SfxId.None), "None 不应触发播放");

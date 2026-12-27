@@ -92,7 +92,7 @@ namespace UndeadSurvivor.Tests.PlayMode
             Assert.IsFalse(uiManager.PausePanelRoot.activeSelf);
             Assert.AreEqual(1f, Time.timeScale);
 
-            // 休整：HUD 商店按钮显现；点击打开商店 → 面板显示并按目录生成 5 行商品
+            // 休整：HUD 商店按钮显现；点击打开商店 → 面板显示并按目录生成 6 行商品（含治疗药箱）
             Assert.IsTrue(gameManager.RequestState(GameState.Resting));
             Transform shopButtonTransform = uiManager.Hud.transform.Find("ShopButton");
             Assert.IsNotNull(shopButtonTransform);
@@ -103,7 +103,7 @@ namespace UndeadSurvivor.Tests.PlayMode
             Assert.IsTrue(uiManager.ShopPanelRoot.activeSelf);
 
             var shopPanel = uiManager.ShopPanelRoot.GetComponent<ShopPanel>();
-            Assert.AreEqual(5, shopPanel.RowCount, "商店面板应按 ShopCatalog 生成 5 行商品");
+            Assert.AreEqual(6, shopPanel.RowCount, "商店面板应按 ShopCatalog 生成 6 行商品");
 
             // 关闭商店 → 回到休整、商店按钮仍显示
             Button closeButton = uiManager.ShopPanelRoot.transform.Find("Card/CloseButton").GetComponent<Button>();

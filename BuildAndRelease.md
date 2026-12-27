@@ -4,14 +4,14 @@
 > 本文说明如何把工程构建为可直接运行的 `.exe` 发布包、Development / Release 两套配置、自动化命令、产物目录、无编辑器环境下的发布测试，以及常见问题。
 > 相关脚本：`Assets/Editor/BuildScript.cs`、`Assets/Editor/Stage9Setup.cs`、`Assets/Scripts/Utilities/ReleaseSmokeRunner.cs`、`scripts/build-win64.ps1`、`scripts/build-win64.sh`、`scripts/generate_sfx.py`。
 
-## 1. 交付产物一览（2026-12-27 实测）
+## 1. 交付产物一览（2026-12-28 阶段十 v1.1 实测）
 
 | 配置 | 命令 | 输出目录 | 是否 zip | 实测体积 | 实测耗时* |
 | --- | --- | --- | --- | --- | --- |
-| **Release（正式版）** | `BuildScript.BuildWindowsRelease` | `Build/Release/Windows/` | 是 → `Build/Release/UndeadSurvivor_Win64_v1.0.zip` | 可执行目录 75.6 MB；zip 28.0 MB（163 个文件） | 7.1s（热缓存增量；冷缓存首次约 70s） |
-| **Development（开发版）** | `BuildScript.BuildWindowsDevelopment` | `Build/Development/Windows/` | 否 | 101.5 MB（含调试符号，体积更大） | 23.2s |
+| **Release（正式版）** | `BuildScript.BuildWindowsRelease` | `Build/Release/Windows/` | 是 → `Build/Release/UndeadSurvivor_Win64_v1.1.zip` | 可执行目录 77 MB；zip 28.0 MB（163 个文件） | 41s（含新脚本导入与两阶段编译；热缓存增量约 7s） |
+| **Development（开发版）** | `BuildScript.BuildWindowsDevelopment` | `Build/Development/Windows/` | 否 | 101.6 MB（含调试符号，体积更大） | 23.1s |
 
-\* 耗时为当前机器此次实测，随机器与缓存变化。两套配置均已在**无 Unity 编辑器**环境下运行并通过内置冒烟自检（各 **52/52 PASS，退出码 0**，见第 8 节）。
+\* 耗时为当前机器此次实测，随机器与缓存变化。两套配置均已在**无 Unity 编辑器**环境下运行并通过内置冒烟自检（各 **58/58 PASS，退出码 0**，见第 8 节）。
 
 > `Build/` 已在 `.gitignore` 中忽略（`[Bb]uild/`、`*.exe` 等），构建产物不进入版本库；需要分发时只发 Release 的 zip。
 
@@ -21,7 +21,7 @@
 | --- | --- |
 | `npm install` / 还原依赖 | Unity 打开工程时解析 `Packages/manifest.json`、生成 `Library/`（不提交） |
 | `npm run build` | `scripts/build-win64.ps1` 或 `Tools/Build/...` 菜单，内部调用 `BuildPipeline.BuildPlayer` |
-| `dist/`、`dist.zip` | `Build/Release/Windows/`、`Build/Release/UndeadSurvivor_Win64_v1.0.zip` |
+| `dist/`、`dist.zip` | `Build/Release/Windows/`、`Build/Release/UndeadSurvivor_Win64_v1.1.zip` |
 | dev / prod 两套 build 脚本 | `BuildWindowsDevelopment` / `BuildWindowsRelease` 两套构建配置（BuildOptions.Development 开关） |
 | 静态资源 + 运行时一起部署 | `.exe` + `UnityPlayer.dll` + `_Data/` + `MonoBleedingEdge/` 等必须**整体**分发 |
 | CI 里 `npm ci && npm run build` | CI 里用 `Unity.exe -batchmode -nographics -quit -executeMethod BuildScript.BuildWindowsRelease`（需要已激活的 Unity 许可） |
@@ -42,7 +42,7 @@
 | --- | --- | --- |
 | 目标平台 / 架构 | StandaloneWindows64（x86_64） | `BuildPlayerOptions.target` |
 | Company Name / Product Name | `UndeadSurvivor` / `UndeadSurvivor` | Player Settings；`BuildScript.ApplyRecommendedSettings()` 自动对齐 |
-| 版本号 | `1.0`（`bundleVersion`，自动进入 zip 文件名） | 同上 |
+| 版本号 | `1.1`（`bundleVersion`，自动进入 zip 文件名；阶段十起由 1.0 升级） | 同上 |
 | 应用图标 | `Assets/Art/UI/AppIcon.png`（256×256，由农夫 `Farmer 1_0` 生成的像素图标，Point/无压缩/无 Mipmap），写入 Standalone → Application 的 8 个图标槽位 | 同上；ProjectSettings 的 `m_BuildTargetIcons` 引用该资产 |
 | 默认窗口分辨率 | 1600 × 900（窗口模式的默认/还原尺寸，16:9 与 UI 设计分辨率同比例） | Player Settings；`BuildScript.ApplyRecommendedSettings()` 对齐 |
 | 默认窗口模式 | `Windowed`（默认 1600×900 普通窗口，带标题栏：可拖动边框缩放、点最大化/还原；`F11`/`Alt+Enter` 切全屏）。注：实测 Unity 2022.3 Windows 下 `MaximizedWindow` 会表现为 `FullScreenWindow`（无边框全屏，无标题栏/最大化按钮），故不用它作默认 | Player Settings；`BuildScript` 对齐并校验 |
@@ -182,7 +182,7 @@ Build/
     │   ├── UnityPlayer.dll
     │   ├── UnityCrashHandler64.exe
     │   └── UndeadSurvivor_BurstDebugInformation_DoNotShip/
-    └── UndeadSurvivor_Win64_v1.0.zip     ← 发布用压缩包（27.9 MB，解压后顶层为 UndeadSurvivor/）
+    └── UndeadSurvivor_Win64_v1.1.zip     ← 发布用压缩包（27.9 MB，解压后顶层为 UndeadSurvivor/）
 ```
 
 **重要：不能只把 `.exe` 发给别人。** 必须整体保留/分发整个 `Windows/` 目录或 zip —— `UndeadSurvivor_Data/` 里是场景、资源与配置，`UnityPlayer.dll` 是运行时；单独 exe 无法启动。
@@ -216,36 +216,36 @@ UndeadSurvivor/
 echo $?   # 0 = 全部通过
 ```
 
-自检覆盖（共 52 项）：运行环境为独立构建（非编辑器）→ 启动场景为 MainMenu → 主菜单控制器/标题 Sprite/开始与退出按钮、主菜单 `AudioManager`/`AudioLibrary`、`WindowModeController`、Canvas `Expand` 自适应 → 加载 Game 场景 → GameManager 状态 Playing、PoolManager/TreasureManager 实例 → `AudioManager` 与 20 条音效映射、`GameSfxListener`、`WindowModeController`、Game Canvas `Expand` 自适应、20 种音效片段全部可解析并成功播放（`UiClick` 计数 +1）→ 玩家对象、100/100 生命、精灵与 URP 材质、Animator 与动画片段、武器背包（`WeaponDefinition` SO：Pistol 10 发 / 备弹 80）、经济/经验/增幅组件 → UIManager 与面板引用、商店目录（`ShopCatalog` SO）5 件商品 → 等待首波敌人生成（波次 + 对象池 + 刷怪）、波次为第 1 波、玩法事件驱动音效（首波 `WaveStart`）、敌人精灵/Animator/`EnemyDefinition` 属性（HP 30）、场景所有激活 `SpriteRenderer` 无丢失 Sprite → 暂停（`timeScale=0`）与恢复 → 升级（加经验→LevelUp 暂停→3 个候选→面板显示且 3 张卡→选择后恢复 Playing）→ 商店（Resting→Shopping、面板 5 行、购买弹药扣款 40→32、关闭回 Resting）→ 宝箱（`ClaimFree` 免费且金币不变、Treasure 状态与 `TreasurePanel` 显隐、回 Resting/Playing）→ 玩家受伤致死进入 GameOver（`timeScale=0`、`GameOverPanel` 显示）。
+自检覆盖（共 58 项）：运行环境为独立构建（非编辑器）→ 启动场景为 MainMenu → 主菜单控制器/标题 Sprite/开始与退出/无尽模式按钮、主菜单 `AudioManager`/`AudioLibrary`、`WindowModeController`、Canvas `Expand` 自适应 → 加载 Game 场景 → GameManager 状态 Playing、本局模式=普通（GameSession 传递）、ModeProgressionManager 就绪、PoolManager/TreasureManager 实例 → `AudioManager` 与 28 条音效映射、`GameSfxListener`、`WindowModeController`、Game Canvas `Expand` 自适应、28 种音效片段全部可解析并成功播放（`UiClick` 计数 +1）→ 玩家对象、100/100 生命、精灵与 URP 材质、Animator 与动画片段、武器背包（`WeaponDefinition` SO：Pistol 10 发 / 备弹 80）、玩家冲刺/近战/手持武器贴图组件、经济/经验/增幅组件 → UIManager 与面板引用、商店目录（`ShopCatalog` SO）6 件商品、含治疗商品 → 等待首波敌人生成（波次 + 对象池 + 刷怪）、波次为第 1 波、普通模式终局波次=10、玩法事件驱动音效（首波 `WaveStart`）、敌人精灵/Animator/`EnemyDefinition` 属性（HP 30）、场景所有激活 `SpriteRenderer` 无丢失 Sprite → 暂停（`timeScale=0`）与恢复 → 升级（加经验→LevelUp 暂停→3 个候选→面板显示且 3 张卡→选择后恢复 Playing）→ 商店（Resting→Shopping、面板 6 行、购买弹药扣款 40→32、关闭回 Resting）→ 宝箱（`ClaimFree` 免费且金币不变、Treasure 状态与 `TreasurePanel` 显隐、回 Resting/Playing）→ 玩家受伤致死进入 GameOver（`timeScale=0`、`GameOverPanel` 显示）。
 
-**本次实测（2026-12-27）**
+**本次实测（2026-12-28，v1.1）**
 
 | 构建 | 命令 | 退出码 | 报告 |
 | --- | --- | --- | --- |
-| Release | 上述命令，直接运行 `Build/Release/Windows/UndeadSurvivor.exe` | **0** | `ReleaseSmoke: PASSED  passed=52 failed=0`（`Build/Release/smoke_report.txt`） |
-| Development | 同参数运行 `Build/Development/Windows/UndeadSurvivor.exe` | **0** | `ReleaseSmoke: PASSED  passed=52 failed=0` |
+| Release | 上述命令，直接运行 `Build/Release/Windows/UndeadSurvivor.exe` | **0** | `ReleaseSmoke: PASSED  passed=58 failed=0`（`Build/Release/smoke_report.txt`，含 6 项阶段十新增断言） |
+| Development | 同参数运行 `Build/Development/Windows/UndeadSurvivor.exe` | **0** | `ReleaseSmoke: PASSED  passed=58 failed=0` |
 
-两次运行的 `Player.log` 中均无 `Exception` / `NullReference` / 资源缺失错误。
+两次运行的 `Player.log` 中均无 `Exception` / `NullReference` / 资源缺失错误。阶段十新增的 6 项断言：主菜单无尽模式按钮、本局模式=普通、`ModeProgressionManager` 就绪、玩家冲刺/近战/手持武器贴图、商店含治疗商品、普通模式终局波次=10。
 
-> 音频与存档：音频系统已实现并在自检中自动验证（`AudioLibrary` 20 条映射、20 个 `AudioClip` 在发布包内可解析、`AudioManager.Play` 成功且计数递增、首波 `WaveStart` 由事件驱动播放）；实际听感由 8.2 人工验收覆盖。本项目**未实现**存档/最高分，因此「存档正常」在自检中标记为 N/A，不属于失败项；若后续接入存档，可在 `ReleaseSmokeRunner.RunChecks` 中追加对应断言。
+> 音频与存档：音频系统已实现并在自检中自动验证（`AudioLibrary` 28 条映射、28 个 `AudioClip` 在发布包内可解析、`AudioManager.Play` 成功且计数递增、首波 `WaveStart` 由事件驱动播放）；实际听感由 8.2 人工验收覆盖。本项目**未实现**存档/最高分，因此「存档正常」在自检中标记为 N/A，不属于失败项；若后续接入存档，可在 `ReleaseSmokeRunner.RunChecks` 中追加对应断言。
 
 ### 8.2 人工发布验收清单（在非工程目录验证 zip）
 
-1. 把 `Build/Release/UndeadSurvivor_Win64_v1.0.zip` 复制到**工程外**的任意目录（例如桌面临时文件夹）并解压，得到 `UndeadSurvivor/` 文件夹（确认不依赖工程里的 `Assets/`、`Library/`）。
+1. 把 `Build/Release/UndeadSurvivor_Win64_v1.1.zip` 复制到**工程外**的任意目录（例如桌面临时文件夹）并解压，得到 `UndeadSurvivor/` 文件夹（确认不依赖工程里的 `Assets/`、`Library/`）。主菜单应出现「开始游戏」与「无尽模式 · 无限成长」两个按钮。
 2. 双击 `UndeadSurvivor/UndeadSurvivor.exe`：默认以 **1600×900 普通窗口**（带标题栏，可拖动边框缩放/点最大化/还原）启动，出现主菜单（像素标题、开始游戏/退出游戏按钮、底部含 `F11 全屏` 的最终操作提示），无黑屏/报错弹窗；首次启动若被 Windows SmartScreen 拦截，点「更多信息 → 仍要运行」。
 3. **窗口自适应**：点标题栏「还原」，把窗口任意拉窄/压低，确认主菜单标题/按钮/底部提示不被裁切；进入游戏后再重复一次，确认中央面板（升级/商店/暂停/结束）与 HUD 都随窗口缩放且完整可见；按 `F11` 切无边框全屏、再按一次恢复窗口并回到之前的窗口尺寸；点标题栏最大化正常。
-4. 点「开始游戏」：进入地图，1 秒后敌人从四周边缘出现；WASD 移动、鼠标瞄准、左键射击、R 换弹、Q / 1-3 切枪；受伤闪红、击杀掉落金币/经验/弹药并可自动拾取。
-5. **音效**：主菜单开始/退出按钮有点击音；进入游戏后开火（Pistol/Rifle/Shotgun 音色不同）、换弹、空仓扣扳机、子弹命中与击杀、玩家受伤/死亡、拾取金币/经验/弹药、升级三选一、购买成功/失败/已拥有、波次开始/结束、宝箱掉落/打开、暂停/继续/重开/商店开关与购买/领取奖励均能听到对应提示音；暂停界面点按钮仍有音效。
-6. 清空第 1 波进入休整：按 `B` 或点按钮开商店，购买步枪/弹药/增幅生效，金币不足时提示失败；关闭商店回到休整。
+4. 点「开始游戏」（或「无尽模式」）：进入地图，1 秒后敌人从四周边缘出现；WASD 移动、鼠标瞄准、左键射击、右键/F 近战、双击方向键无敌冲刺、R 换弹、Q / 1-3 切枪；手持枪械贴图随瞄准翻转；受伤闪红、击杀掉落金币/经验/弹药并可自动拾取。
+5. **音效**：主菜单开始/无尽/退出按钮有点击音；进入游戏后开火（Pistol/Rifle/Shotgun 音色不同）、换弹、空仓扣扳机、子弹命中与击杀、玩家受伤/死亡、拾取金币/经验/弹药、升级三选一、购买成功/失败/已拥有、波次开始/结束、宝箱掉落/打开、暂停/继续/重开/商店开关与购买/领取奖励均能听到对应提示音；暂停界面点按钮仍有音效。
+6. 清空第 1 波进入休整：场上剩余掉落物自动吸附到角色、生命回复（8% 最大生命）；按 `B` 或点按钮开商店（6 行，含急救药箱），购买步枪/弹药/增幅/回血生效，金币不足时提示失败；关闭商店回到休整。
 7. 升到 2 级：游戏暂停并出现 3 张不重复增幅卡，点击后生效并恢复；打到第 2 波确认复用过的敌人可正常被击杀。
 8. 第 5 波特殊宝箱（可选长测）：最后一只敌人掉宝箱，走近拾取 → 奖励面板 →「领取奖励」只出现一条提示、金币不变、效果生效。
-9. `Esc` 暂停/继续；被敌人击杀后显示「游戏结束」与坚持波次；「重新开始」回到初始状态（金币 40、Lv1、仅手枪）、「返回主菜单」回到主菜单；退出按钮可正常关闭进程。
-10. 已知未实现项（非缺陷）：存档/最高分、设置菜单（音量/键位）、背景音乐（仅有 20 个占位提示音效）、额外怪物种类（仅 Basic）。
+9. `Esc` 暂停/继续；普通模式打到第 10 波清完应显示「胜利」结算；被敌人击杀后显示「游戏结束」与坚持波次；「重新开始」回到初始状态（金币 40、Lv1、仅手枪）、「返回主菜单」回到主菜单；退出按钮可正常关闭进程。
+10. 已知未实现项（非缺陷）：存档/最高分、设置菜单（音量/键位）、背景音乐（仅有 28 个占位提示音效）、额外怪物种类（当前 4 种，精英/Boss 仍为占位）。
 
 ### 8.3 自动化的覆盖边界
 
 - 8.1 的独立自检不模拟真实鼠标/键盘点击（`PlayerInputReader` 读取真实输入），因此键鼠手感、窗口拖拽/最大化的实际观感、音效听感、完整一局到第 5 波宝箱实际掉落等由 **PlayMode 测试（42 项）+ 上述人工清单** 共同覆盖。
-- 完整的系统级测试（状态机、波次循环、掉落、商店边界、宝箱防重、UI 面板等）见 `Docs/06_测试报告.md`；本节的独立自检专门回答「打成 exe 之后在无编辑器环境还能不能跑」。
+- 完整的系统级测试（状态机、波次循环、掉落、商店边界、宝箱防重、UI 面板等）见 `Docs/06_测试报告.md`；阶段十新玩法（双模式、回血、近战、冲刺、敌人技能、自动吸附、刷怪优化）主要靠人工清单与发布自检覆盖，键鼠手感与平衡性不做自动化断言；本节的独立自检专门回答「打成 exe 之后在无编辑器环境还能不能跑」。
 
 ## 9. 体积与优化建议
 

@@ -18,6 +18,9 @@ namespace UndeadSurvivor.Drops
         Ammo,
 
         /// <summary>特殊宝箱（阶段六）：拾取后弹出免费奖励界面，由 TreasureManager 处理。</summary>
-        TreasureChest
+        TreasureChest,
+
+        /// <summary>治疗药水：回复玩家生命值（满血时不消耗）。</summary>
+        Health
     }
 }

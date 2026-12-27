@@ -109,13 +109,21 @@ namespace UndeadSurvivor.Upgrades
                 return false;
             }
 
-            if (GetStacks(upgrade) >= upgrade.MaxStacks)
+            // 无尽模式：增幅没有叠加上限（「主角无限增益」的一部分）；普通模式仍受 maxStacks 约束
+            if (!IsEndlessMode() && GetStacks(upgrade) >= upgrade.MaxStacks)
             {
                 failureMessage = $"「{upgrade.DisplayName}」已达叠加上限";
                 return false;
             }
 
             return true;
+        }
+
+        /// <summary>当前是否为无尽模式（读取场景 GameManager 缓存；无 GameManager 的测试环境退回 GameSession）。</summary>
+        public bool IsEndlessMode()
+        {
+            GameManager manager = ResolveGameManager();
+            return manager != null ? manager.IsEndlessMode : GameSession.SelectedMode == GameMode.Endless;
         }
 
         /// <summary>

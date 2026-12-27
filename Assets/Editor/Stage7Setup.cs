@@ -208,8 +208,8 @@ public static class Stage7Setup
             new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-30f, -24f), new Vector2(620f, 110f), TextMain, bold: true);
 
         // 左下：操作提示
-        CreateText(hudRoot, "HintText", "WASD 移动 · 鼠标瞄准 / 左键射击 · R 换弹 · Q / 1-3 切枪 · B 商店（休整） · F11 全屏 · Esc 暂停", 21, TextAnchor.MiddleLeft,
-            new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(30f, 18f), new Vector2(1700f, 34f), new Color(1f, 1f, 1f, 0.62f));
+        CreateText(hudRoot, "HintText", "WASD 移动 · 鼠标瞄准 / 左键射击 · 右键/F 近战 · 双击方向键冲刺(无敌) · R 换弹 · Q / 1-3 切枪 · B 商店（休整） · F11 全屏 · Esc 暂停", 20, TextAnchor.MiddleLeft,
+            new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(30f, 18f), new Vector2(1840f, 34f), new Color(1f, 1f, 1f, 0.62f));
 
         var serialized = new SerializedObject(hud);
         serialized.FindProperty("health").objectReferenceValue = player.GetComponent<CharacterHealth>();
@@ -364,7 +364,7 @@ public static class Stage7Setup
         var panel = root.gameObject.AddComponent<GameOverPanel>();
 
         RectTransform card = CreateCard(root, "Card", new Vector2(680f, 440f), PanelBackground);
-        CreateText(card, "Title", "游戏结束", 52, TextAnchor.MiddleCenter,
+        Text title = CreateText(card, "Title", "游戏结束", 52, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(600f, 68f), new Color(1f, 0.75f, 0.7f, 1f), bold: true);
         Text summary = CreateText(card, "SummaryText", "你坚持到了第 1 波", 32, TextAnchor.MiddleCenter,
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 34f), new Vector2(600f, 44f), TextMain, bold: true);
@@ -376,6 +376,7 @@ public static class Stage7Setup
         var serialized = new SerializedObject(panel);
         serialized.FindProperty("gameManager").objectReferenceValue = gameManager;
         serialized.FindProperty("waveManager").objectReferenceValue = waveManager;
+        serialized.FindProperty("titleText").objectReferenceValue = title;
         serialized.FindProperty("summaryText").objectReferenceValue = summary;
         serialized.FindProperty("restartButton").objectReferenceValue = restartButton;
         serialized.FindProperty("mainMenuButton").objectReferenceValue = mainMenuButton;

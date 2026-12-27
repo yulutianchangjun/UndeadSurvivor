@@ -16,7 +16,10 @@ namespace UndeadSurvivor.Shop
         Ammo,
 
         /// <summary>玩家增幅。</summary>
-        Upgrade
+        Upgrade,
+
+        /// <summary>治疗/恢复类消耗品。</summary>
+        Heal
     }
 
     /// <summary>
@@ -74,11 +77,16 @@ namespace UndeadSurvivor.Shop
     /// </summary>
     public sealed class ShopContext
     {
-        public ShopContext(WeaponInventory weaponInventory, UpgradeManager upgradeManager, CharacterStats characterStats)
+        public ShopContext(
+            WeaponInventory weaponInventory,
+            UpgradeManager upgradeManager,
+            CharacterStats characterStats,
+            CharacterHealth health = null)
         {
             WeaponInventory = weaponInventory;
             UpgradeManager = upgradeManager;
             CharacterStats = characterStats;
+            Health = health;
         }
 
         /// <summary>玩家武器背包（购买武器、补充弹药）。</summary>
@@ -89,5 +97,8 @@ namespace UndeadSurvivor.Shop
 
         /// <summary>玩家属性组件。</summary>
         public CharacterStats CharacterStats { get; }
+
+        /// <summary>玩家生命值组件（治疗类商品使用）。</summary>
+        public CharacterHealth Health { get; }
     }
 }
