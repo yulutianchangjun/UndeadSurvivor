@@ -1,0 +1,22 @@
+{
+    "name": "UndeadSurvivor.PlayModeTests",
+    "rootNamespace": "UndeadSurvivor.Tests.PlayMode",
+    "references": [
+        "UndeadSurvivor.Runtime",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

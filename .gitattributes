@@ -1,0 +1,17 @@
+# 统一文本换行；资源文件明确标记为二进制，避免 Git 做换行转换破坏文件
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.psd binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.ttf binary
+*.otf binary
+*.dll binary
+*.so binary
+*.a binary
+*.exe binary
