@@ -105,6 +105,10 @@ namespace UndeadSurvivor.Tests.PlayMode
             Assert.IsNotNull(GameObject.Find("ShopManager"), "场景应包含 ShopManager");
             Assert.IsNotNull(GameObject.Find("GameManager").GetComponent<UndeadSurvivor.UI.DebugStage5Overlay>(), "场景应包含阶段五临时交互层");
 
+            // 阶段六：宝箱系统与临时奖励界面
+            Assert.IsNotNull(GameObject.Find("TreasureManager"), "场景应包含 TreasureManager");
+            Assert.IsNotNull(GameObject.Find("GameManager").GetComponent<UndeadSurvivor.UI.DebugStage6Overlay>(), "场景应包含阶段六临时宝箱界面");
+
             // 阶段二修复：预制体无法保存场景引用，PlayerController 应在运行时回退拿到 GameManager
             var playerController = player.GetComponent<PlayerController>();
             var gameManagerField = typeof(PlayerController).GetField("gameManager", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);

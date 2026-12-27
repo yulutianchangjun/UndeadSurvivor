@@ -25,6 +25,12 @@ namespace UndeadSurvivor.Core
         Shopping,
 
         /// <summary>玩家死亡，游戏结束：时间停止，等待重开或返回主菜单。</summary>
-        GameOver
+        GameOver,
+
+        /// <summary>
+        /// 阶段六：宝箱奖励界面打开中。时间停止、玩家不可操作，
+        /// 玩家确认领取随机奖励后回到打开宝箱前的状态（Playing 或 Resting）。
+        /// </summary>
+        Treasure
     }
 }

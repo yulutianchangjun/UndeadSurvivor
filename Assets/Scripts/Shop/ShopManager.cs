@@ -84,6 +84,51 @@ namespace UndeadSurvivor.Shop
         }
 
         /// <summary>
+        /// 只校验「是否具备领取条件」（不含金币是否足够），供阶段六宝箱奖励抽选与预检使用。
+        /// </summary>
+        public bool CanReceiveFree(ShopItemDefinition item, out PurchaseFailureReason reason)
+        {
+            if (item == null)
+            {
+                reason = PurchaseFailureReason.InvalidItem;
+                return false;
+            }
+
+            return item.CanPurchase(Context, out reason);
+        }
+
+        /// <summary>
+        /// 免费领取指定商品（阶段六宝箱奖励）：与 TryPurchase 走同一套条件检查与 ApplyPurchase 效果，
+        /// 唯一区别是跳过钱包校验与扣款，不消耗金币。
+        /// </summary>
+        public PurchaseResult ClaimFree(ShopItemDefinition item)
+        {
+            if (item == null)
+            {
+                return PurchaseResult.Fail(PurchaseFailureReason.InvalidItem);
+            }
+
+            if (!CanReceiveFree(item, out PurchaseFailureReason reason))
+            {
+                string message = reason == PurchaseFailureReason.RequirementsNotMet
+                    ? $"「{item.DisplayName}」当前无法领取（已达上限或不满足条件）"
+                    : null;
+                PurchaseResult failure = PurchaseResult.Fail(reason, message);
+                OnPurchaseCompleted?.Invoke(item, failure);
+                return failure;
+            }
+
+            PurchaseResult result = item.ApplyPurchase(Context);
+            if (!result.Success && result.FailureReason == PurchaseFailureReason.None)
+            {
+                result = PurchaseResult.Fail(PurchaseFailureReason.RequirementsNotMet, result.Message);
+            }
+
+            OnPurchaseCompleted?.Invoke(item, result);
+            return result;
+        }
+
+        /// <summary>
         /// 尝试购买指定商品。
         /// 规则：
         /// 1. 商品条件不满足 → 返回失败，不扣金币；

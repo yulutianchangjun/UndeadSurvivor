@@ -55,6 +55,9 @@ namespace UndeadSurvivor.Waves
         /// <summary>休整阶段剩余时间（秒）；非休整阶段为 0。</summary>
         public float RestTimeRemaining { get; private set; }
 
+        /// <summary>当前波次是否为特殊波次（每 specialWaveInterval 波一次；阶段六宝箱使用）。</summary>
+        public bool IsCurrentWaveSpecial => config != null && config.IsSpecialWave(CurrentWave);
+
         /// <summary>本波还没被击败的怪物总数 = 尚未生成 + 场上存活。</summary>
         public int RemainingEnemies => RemainingToSpawn + AliveCount;
 
@@ -70,6 +73,9 @@ namespace UndeadSurvivor.Waves
         private System.Random _random;
         private float _timer;
         private bool _flowActive;
+
+        /// <summary>本波是否已经请求过宝箱掉落（保证每个特殊波次只生成一个宝箱）。</summary>
+        private bool _treasureDroppedThisWave;
 
         private void Awake()
         {
@@ -157,6 +163,7 @@ namespace UndeadSurvivor.Waves
             AliveCount = 0;
             RestTimeRemaining = 0f;
             _timer = 0f;
+            _treasureDroppedThisWave = false;
 
             SetPhase(WavePhase.Spawning);
             OnWaveStarted?.Invoke(CurrentWave);
@@ -254,7 +261,29 @@ namespace UndeadSurvivor.Waves
             }
 
             AliveCount--;
+            TryDropTreasureIfLastEnemy(enemyObject);
             TryCompleteWave();
+        }
+
+        /// <summary>
+        /// 阶段六特殊宝箱判定：仅当「特殊波次 + 本波已全部生成（RemainingToSpawn == 0）+ 最后一只存活敌人死亡」
+        /// 同时满足时请求掉落宝箱；本波只允许触发一次。必须在 AliveCount-- 之后、TryCompleteWave 之前调用。
+        /// </summary>
+        private void TryDropTreasureIfLastEnemy(GameObject enemyObject)
+        {
+            if (_treasureDroppedThisWave || config == null || !config.IsSpecialWave(CurrentWave))
+            {
+                return;
+            }
+
+            if (RemainingToSpawn > 0 || AliveCount > 0)
+            {
+                return;
+            }
+
+            _treasureDroppedThisWave = true;
+            Vector3 dropPosition = enemyObject != null ? enemyObject.transform.position : Vector3.zero;
+            GameEvents.RaiseTreasureRequested(dropPosition);
         }
 
         private void TryCompleteWave()

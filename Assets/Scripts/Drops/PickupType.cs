@@ -15,6 +15,9 @@ namespace UndeadSurvivor.Drops
         Experience,
 
         /// <summary>弹药：补充当前武器备用弹药。</summary>
-        Ammo
+        Ammo,
+
+        /// <summary>特殊宝箱（阶段六）：拾取后弹出免费奖励界面，由 TreasureManager 处理。</summary>
+        TreasureChest
     }
 }

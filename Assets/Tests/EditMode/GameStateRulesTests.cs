@@ -15,6 +15,7 @@ namespace UndeadSurvivor.Tests.EditMode
         [TestCase(GameState.LevelUp, 0f)]
         [TestCase(GameState.Shopping, 0f)]
         [TestCase(GameState.GameOver, 0f)]
+        [TestCase(GameState.Treasure, 0f)]
         public void TimeScaleFor_MatchesDesign(GameState state, float expected)
         {
             Assert.AreEqual(expected, GameStateRules.TimeScaleFor(state));
@@ -28,6 +29,7 @@ namespace UndeadSurvivor.Tests.EditMode
         [TestCase(GameState.LevelUp, false)]
         [TestCase(GameState.Shopping, false)]
         [TestCase(GameState.GameOver, false)]
+        [TestCase(GameState.Treasure, false)]
         public void AllowsPlayerInput_MatchesDesign(GameState state, bool expected)
         {
             Assert.AreEqual(expected, GameStateRules.AllowsPlayerInput(state));
@@ -44,6 +46,14 @@ namespace UndeadSurvivor.Tests.EditMode
         [TestCase(GameState.LevelUp, GameState.Resting, true)]
         [TestCase(GameState.LevelUp, GameState.Shopping, false)]
         [TestCase(GameState.Playing, GameState.LevelUp, true)]
+        // 阶段六：宝箱奖励界面可自 Playing/Resting 进入，并回到进入前的状态
+        [TestCase(GameState.Playing, GameState.Treasure, true)]
+        [TestCase(GameState.Resting, GameState.Treasure, true)]
+        [TestCase(GameState.Treasure, GameState.Playing, true)]
+        [TestCase(GameState.Treasure, GameState.Resting, true)]
+        [TestCase(GameState.Treasure, GameState.Shopping, false)]
+        [TestCase(GameState.Treasure, GameState.LevelUp, false)]
+        [TestCase(GameState.Paused, GameState.Treasure, false)]
         [TestCase(GameState.LevelUp, GameState.Playing, true)]
         [TestCase(GameState.Playing, GameState.GameOver, true)]
         [TestCase(GameState.GameOver, GameState.Playing, true)]

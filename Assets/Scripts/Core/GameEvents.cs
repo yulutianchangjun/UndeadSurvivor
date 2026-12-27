@@ -54,5 +54,17 @@ namespace UndeadSurvivor.Core
         {
             WaveCompleted?.Invoke(wave);
         }
+
+        /// <summary>
+        /// 特殊波次最后一个敌人死亡，请求掉落宝箱。发布者：WaveManager；
+        /// 订阅者：TreasureManager（生成宝箱拾取物）。参数为掉落位置（死亡位置）。
+        /// </summary>
+        public static event Action<Vector3> TreasureRequested;
+
+        /// <summary>发布宝箱掉落请求。</summary>
+        public static void RaiseTreasureRequested(Vector3 position)
+        {
+            TreasureRequested?.Invoke(position);
+        }
     }
 }

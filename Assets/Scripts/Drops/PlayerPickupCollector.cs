@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UndeadSurvivor.Characters;
 using UndeadSurvivor.Combat;
@@ -19,6 +20,13 @@ namespace UndeadSurvivor.Drops
         [SerializeField] private ExperienceManager experienceManager;
         [SerializeField] private WeaponInventory weaponInventory;
         [SerializeField] private CharacterStats stats;
+
+        /// <summary>
+        /// 玩家拾取了宝箱拾取物。发布者：本组件（Collect 中 TreasureChest 分支）；
+        /// 订阅者：TreasureManager（抽取奖励并打开奖励界面）。
+        /// 用事件解耦：Drops 模块不认识 Treasure 模块，宝箱语义由订阅方处理。
+        /// </summary>
+        public event Action OnTreasureChestCollected;
 
         private void Awake()
         {
@@ -62,6 +70,11 @@ namespace UndeadSurvivor.Drops
                 case PickupType.Ammo:
                     if (weaponInventory == null) return false;
                     return weaponInventory.AddReserveAmmoToActive(pickup.Amount) > 0;
+
+                case PickupType.TreasureChest:
+                    // 宝箱本身不直接结算奖励：交回宝箱系统打开奖励界面；返回 true 让宝箱拾取物被回收
+                    OnTreasureChestCollected?.Invoke();
+                    return true;
 
                 default:
                     return false;
