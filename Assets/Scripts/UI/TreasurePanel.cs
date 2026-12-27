@@ -65,7 +65,8 @@ namespace UndeadSurvivor.UI
         {
             if (treasureManager != null)
             {
-                // 成功/失败提示由 UIManager 订阅 OnRewardClaimed 统一展示
+                // 结果提示由 UIManager 统一订阅 ShopManager.OnPurchaseCompleted 展示
+                // （ClaimPendingReward → ClaimFree 会广播该事件），面板不重复提示
                 treasureManager.ClaimPendingReward();
             }
         }

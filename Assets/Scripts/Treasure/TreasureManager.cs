@@ -70,11 +70,20 @@ namespace UndeadSurvivor.Treasure
 
             Instance = this;
             _random = randomSeed != 0 ? new System.Random(randomSeed) : new System.Random();
+        }
 
+        /// <summary>
+        /// 延迟解析场景内的 GameManager（Awake 顺序不受保证，本组件可能早于 GameManager.Awake）。
+        /// 若在 Awake 中一次性读取 Instance 可能得到 null，导致开箱时无法进入 Treasure 状态（面板不显示、时间不暂停）。
+        /// </summary>
+        private GameManager ResolveGameManager()
+        {
             if (gameManager == null)
             {
                 gameManager = GameManager.Instance;
             }
+
+            return gameManager;
         }
 
         private void OnEnable()
@@ -172,13 +181,14 @@ namespace UndeadSurvivor.Treasure
             _rewardPending = true;
 
             // 记录开箱前的状态：休整期开的箱领完回休整，战斗期开的箱领完回战斗
-            _returnState = gameManager != null && gameManager.CurrentState == GameState.Resting
+            GameManager manager = ResolveGameManager();
+            _returnState = manager != null && manager.CurrentState == GameState.Resting
                 ? GameState.Resting
                 : GameState.Playing;
 
-            if (gameManager != null && (gameManager.CurrentState == GameState.Playing || gameManager.CurrentState == GameState.Resting))
+            if (manager != null && (manager.CurrentState == GameState.Playing || manager.CurrentState == GameState.Resting))
             {
-                gameManager.RequestState(GameState.Treasure);
+                manager.RequestState(GameState.Treasure);
             }
 
             OnRewardOffered?.Invoke(reward);
@@ -234,9 +244,10 @@ namespace UndeadSurvivor.Treasure
 
         private void ResumeAfterReward()
         {
-            if (gameManager != null && gameManager.CurrentState == GameState.Treasure)
+            GameManager manager = ResolveGameManager();
+            if (manager != null && manager.CurrentState == GameState.Treasure)
             {
-                gameManager.RequestState(_returnState == GameState.Resting ? GameState.Resting : GameState.Playing);
+                manager.RequestState(_returnState == GameState.Resting ? GameState.Resting : GameState.Playing);
             }
 
             _returnState = GameState.Playing;

@@ -415,7 +415,7 @@ public static class Stage2Setup
         Button quitButton = CreateButton(canvasGo.transform, "QuitButton", "退出游戏", new Vector2(0f, -220f), new Vector2(360f, 84f), font);
 
         // 底部提示
-        CreateLabel(canvasGo.transform, "Footer", "WASD 移动 · Esc 暂停 · 阶段二：角色基础可运行", 22, new Vector2(0f, -460f), new Vector2(1200f, 40f), new Color(1f, 1f, 1f, 0.55f), font);
+        CreateLabel(canvasGo.transform, "Footer", "WASD 移动 · 鼠标瞄准 / 左键射击 · R 换弹 · Q / 1-3 切枪 · B 商店（休整） · Esc 暂停", 22, new Vector2(0f, -460f), new Vector2(1200f, 40f), new Color(1f, 1f, 1f, 0.55f), font);
 
         var controllerGo = new GameObject("MainMenuController");
         var menuController = controllerGo.AddComponent<MainMenuController>();

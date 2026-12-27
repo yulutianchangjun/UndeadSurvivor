@@ -60,14 +60,10 @@ namespace UndeadSurvivor.Core
             if (Instance == this)
             {
                 Instance = null;
-            }
-        }
 
-        private void OnDestroy()
-        {
-            // 离开场景时恢复时间流速，避免下次加载场景继承 timeScale = 0
-            if (Instance == this)
-            {
+                // 离开场景时恢复时间流速，避免下次加载场景继承 timeScale = 0。
+                // 放在 OnDisable 而不是 OnDestroy：OnDisable 先执行并先清空了 Instance，
+                // 若在 OnDestroy 里再判断 Instance == this 将永远不成立。
                 Time.timeScale = 1f;
             }
         }
@@ -116,7 +112,7 @@ namespace UndeadSurvivor.Core
             }
         }
 
-        /// <summary>重新开始游戏：重新加载游戏场景（阶段二临时做法，阶段七会接入真正的重开流程）。</summary>
+        /// <summary>重新开始游戏：恢复时间流速并重新加载游戏场景（所有对象重建，数值回到初始状态）。</summary>
         public void RestartGame()
         {
             Time.timeScale = 1f;

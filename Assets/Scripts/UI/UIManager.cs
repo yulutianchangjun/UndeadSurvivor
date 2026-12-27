@@ -3,7 +3,6 @@ using UnityEngine.UI;
 using UndeadSurvivor.Core;
 using UndeadSurvivor.Economy;
 using UndeadSurvivor.Shop;
-using UndeadSurvivor.Treasure;
 using UndeadSurvivor.Waves;
 
 namespace UndeadSurvivor.UI
@@ -23,7 +22,6 @@ namespace UndeadSurvivor.UI
         [SerializeField] private GameManager gameManager;
         [SerializeField] private HudView hud;
         [SerializeField] private ShopManager shopManager;
-        [SerializeField] private TreasureManager treasureManager;
         [SerializeField] private WaveManager waveManager;
 
         [Header("Panels")]
@@ -77,7 +75,6 @@ namespace UndeadSurvivor.UI
         {
             if (gameManager != null) gameManager.OnGameStateChanged += HandleGameStateChanged;
             if (shopManager != null) shopManager.OnPurchaseCompleted += HandlePurchaseCompleted;
-            if (treasureManager != null) treasureManager.OnRewardClaimed += HandleRewardClaimed;
             if (waveManager != null) waveManager.OnWaveStarted += HandleWaveStarted;
         }
 
@@ -85,7 +82,6 @@ namespace UndeadSurvivor.UI
         {
             if (gameManager != null) gameManager.OnGameStateChanged -= HandleGameStateChanged;
             if (shopManager != null) shopManager.OnPurchaseCompleted -= HandlePurchaseCompleted;
-            if (treasureManager != null) treasureManager.OnRewardClaimed -= HandleRewardClaimed;
             if (waveManager != null) waveManager.OnWaveStarted -= HandleWaveStarted;
         }
 
@@ -139,18 +135,10 @@ namespace UndeadSurvivor.UI
 
         private void HandlePurchaseCompleted(ShopItemDefinition item, PurchaseResult result)
         {
-            // 宝箱免费领取也复用 OnPurchaseCompleted：提示文案里加入来源便于区分
+            // 宝箱免费领取复用同一条广播（ClaimFree 内部触发 OnPurchaseCompleted）：
+            // 通过当前是否处于 Treasure 状态区分，统一在这里提示，避免与 OnRewardClaimed 重复弹两次。
             string prefix = gameManager != null && gameManager.CurrentState == GameState.Treasure ? "宝箱奖励：" : string.Empty;
             ShowToast(prefix + result.Message, result.Success ? ToastKind.Success : ToastKind.Failure);
-        }
-
-        private void HandleRewardClaimed(ShopItemDefinition item, PurchaseResult result)
-        {
-            // 失败时由 ClaimFree/ClaimPendingReward 已广播过 OnPurchaseCompleted 的情况可能重复提示，成功时这里补一条
-            if (result.Success)
-            {
-                ShowToast($"宝箱奖励：{result.Message}", ToastKind.Success);
-            }
         }
 
         private void HandleWaveStarted(int wave)

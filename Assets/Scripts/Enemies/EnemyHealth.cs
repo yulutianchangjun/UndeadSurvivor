@@ -65,6 +65,19 @@ namespace UndeadSurvivor.Enemies
             }
         }
 
+        /// <summary>
+        /// 对象池复用/重新出生时恢复受击碰撞体（死亡时曾将其关闭，防止尸体继续挡子弹）。
+        /// 为什么必须恢复：子弹通过 CircleCast 主动检测碰撞体，若复用后仍处于关闭状态，
+        /// 这一只敌人将永远无法被命中。
+        /// </summary>
+        public void ResetForReuse()
+        {
+            if (bodyCollider != null)
+            {
+                bodyCollider.enabled = true;
+            }
+        }
+
         private void HandleDied()
         {
             // 尸体不再参与子弹命中检测（角色状态/动画由 EnemyController 处理）

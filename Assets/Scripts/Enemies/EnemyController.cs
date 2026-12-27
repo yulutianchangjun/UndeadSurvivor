@@ -102,6 +102,12 @@ namespace UndeadSurvivor.Enemies
             _targetHealth = target != null ? target.GetComponent<CharacterHealth>() : null;
             _deathTimer = -1f;
 
+            // 从对象池复用：死亡时关闭的受击碰撞体必须在这里恢复（否则子弹无法再命中）
+            if (enemyHealth != null)
+            {
+                enemyHealth.ResetForReuse();
+            }
+
             if (stats != null)
             {
                 stats.Apply(definition, wave, scaling);
